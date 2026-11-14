@@ -70,7 +70,7 @@ internal static class Program
         var servisler = new ServiceCollection();
         servisler.AddLogging(l => l.AddSerilog(dispose: false));
         servisler.VeriErisiminiEkle(ayarlar.BaglantiDizesi);
-        servisler.IsKatmaniniEkle(ayarlar.Ollama, ayarlar.Depo);
+        servisler.IsKatmaniniEkle(ayarlar.Ollama, ayarlar.Depo, ayarlar.Yedekleme);
         servisler.AddSingleton<FormAcici>();
         return servisler.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
     }

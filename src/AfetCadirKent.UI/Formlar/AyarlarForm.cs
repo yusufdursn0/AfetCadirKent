@@ -1,3 +1,4 @@
+using System.IO;
 using AfetCadirKent.Business.Ayarlar;
 using AfetCadirKent.Business.KullaniciYonetimi;
 using AfetCadirKent.Business.Ortak;
@@ -12,9 +13,10 @@ namespace AfetCadirKent.UI.Formlar;
 
 /// <summary>
 /// Ekran 17 – Ayarlar ve kullanıcılar (REQ-216): kullanıcılar (ekle, güncelle, parola sıfırla, pasif/aktif, sil), roller ve yetkileri,
-/// gerekçe ayarları (gerekçe ↔ öncelikli ürün) ve kiosk duyuruları. Kurallar ilgili Business servislerindedir.
+/// gerekçe ayarları (gerekçe ↔ öncelikli ürün), kiosk duyuruları ve veritabanı yedekleme/geri yükleme (M14). Kurallar ilgili
+/// Business servislerindedir.
 /// </summary>
-public partial class AyarlarForm : XtraForm
+public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record YetkiSatiri(string Rol, string Modul, string Gorme, string Degistirme, string Rapor);
 
@@ -27,23 +29,26 @@ public partial class AyarlarForm : XtraForm
     private readonly IKullaniciServisi _kullaniciServisi;
     private readonly IGerekceAyarServisi _gerekceServisi;
     private readonly IDuyuruServisi _duyuruServisi;
+    private readonly IYedeklemeServisi _yedeklemeServisi;
     private readonly IOturum _oturum;
     private bool _yeniKullanici = true;
     private bool _yeniDuyuru = true;
     private bool _yukleniyor;
 
     public AyarlarForm(IKullaniciServisi kullaniciServisi, IGerekceAyarServisi gerekceServisi, IDuyuruServisi duyuruServisi,
-        IOturum oturum)
+        IYedeklemeServisi yedeklemeServisi, IOturum oturum)
     {
         InitializeComponent();
         _kullaniciServisi = kullaniciServisi;
         _gerekceServisi = gerekceServisi;
         _duyuruServisi = duyuruServisi;
+        _yedeklemeServisi = yedeklemeServisi;
         _oturum = oturum;
 
         tabKullanicilar.PageVisible = tabRoller.PageVisible = oturum.IzinVarMi(Modul.KullaniciYonetimi, Izin.Gorme);
         tabGerekceler.PageVisible = oturum.IzinVarMi(Modul.Ayarlar, Izin.Gorme);
         tabDuyurular.PageVisible = oturum.IzinVarMi(Modul.Duyuru, Izin.Gorme);
+        tabYedekleme.PageVisible = oturum.IzinVarMi(Modul.Ayarlar, Izin.Degistirme);
 
         cmbKRol.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         txtKParola.Properties.UseSystemPasswordChar = txtKParolaTekrar.Properties.UseSystemPasswordChar = true;
@@ -57,6 +62,7 @@ public partial class AyarlarForm : XtraForm
 
         GridYardimcisi.BosMetinGoster(viewKullanicilar, "Kullanıcı yok.");
         GridYardimcisi.BosMetinGoster(viewDuyurular, "Henüz duyuru yok. Sağdan yeni duyuru ekleyin.");
+        GridYardimcisi.BosMetinGoster(viewYedekler, "Henüz yedek alınmadı. Yukarıdaki “Yedek al…” ile ilk yedeği alın.");
         viewKullanicilar.RowStyle += (_, e) =>
         {
             if (viewKullanicilar.GetRow(e.RowHandle) is KullaniciSatiri { Aktif: false })
@@ -75,10 +81,10 @@ public partial class AyarlarForm : XtraForm
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        await YenileAsync();
+        await EkraniYenileAsync();
     }
 
-    private async Task YenileAsync()
+    public async Task EkraniYenileAsync()
     {
         if (tabKullanicilar.PageVisible)
         {
@@ -90,6 +96,8 @@ public partial class AyarlarForm : XtraForm
             await GerekceleriYukleAsync();
         if (tabDuyurular.PageVisible)
             await DuyurulariYukleAsync();
+        if (tabYedekleme.PageVisible)
+            await YedekGecmisiniYukleAsync();
     }
 
     private static string? BosIseNull(string? metin) => string.IsNullOrWhiteSpace(metin) ? null : metin;
@@ -417,5 +425,76 @@ public partial class AyarlarForm : XtraForm
             return;
         if (await Bekleme.CalistirAsync(this, () => _duyuruServisi.AktiflikDegistirAsync(d.Id, !d.Aktif)))
             await DuyurulariYukleAsync(d.Id);
+    }
+
+    // ====================================================================== yedekleme
+
+    private string YedekKlasoru => _yedeklemeServisi.VarsayilanKlasor;
+
+    /// <summary>Ayardaki yedek klasörü yoksa oluşturulur; oluşturulamazsa (yetki vb.) pencere varsayılan klasörde açılır.</summary>
+    private string YedekKlasoruHazirla()
+    {
+        try
+        {
+            return Directory.CreateDirectory(YedekKlasoru).FullName;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return "";
+        }
+    }
+
+    private async Task YedekGecmisiniYukleAsync()
+    {
+        IReadOnlyList<YedekKaydi> gecmis = [];
+        if (await Bekleme.CalistirAsync(gridYedekler, async () => gecmis = await _yedeklemeServisi.GecmisiGetirAsync()))
+            gridYedekler.DataSource = gecmis;
+    }
+
+    private async void btnYedekAl_Click(object? sender, EventArgs e)
+    {
+        using var diyalog = new XtraSaveFileDialog
+        {
+            Title = "Yedeği kaydet", Filter = "Veritabanı yedeği (*.bak)|*.bak", DefaultExt = "bak", AddExtension = true,
+            InitialDirectory = YedekKlasoruHazirla(), FileName = _yedeklemeServisi.VarsayilanDosyaAdi(), OverwritePrompt = true,
+        };
+        if (diyalog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        YedekBilgisi? bilgi = null;
+        if (!await Bekleme.CalistirAsync(this, async () => bilgi = await _yedeklemeServisi.YedekAlAsync(diyalog.FileName)))
+            return;
+        HataYonetimi.Bilgi(this, $"Yedek alındı ve doğrulandı.\n\nDosya: {bilgi!.DosyaYolu}\nBoyut: {YedeklemeServisi.BoyutMetni(bilgi.BoyutBayt)}",
+            "Yedek alındı");
+        await YedekGecmisiniYukleAsync();
+    }
+
+    private async void btnGeriYukle_Click(object? sender, EventArgs e)
+    {
+        using var diyalog = new XtraOpenFileDialog
+        {
+            Title = "Geri yüklenecek yedeği seçin", Filter = "Veritabanı yedeği (*.bak)|*.bak",
+            InitialDirectory = Directory.Exists(YedekKlasoru) ? YedekKlasoru : "", CheckFileExists = true,
+        };
+        if (diyalog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        YedekBilgisi? yedek = null;
+        if (!await Bekleme.CalistirAsync(this, async () => yedek = await _yedeklemeServisi.YedekBilgisiOkuAsync(diyalog.FileName)))
+            return;
+        if (XtraMessageBox.Show(this,
+                $"Seçilen yedek:\n{yedek!.DosyaYolu}\nYedek zamanı: {yedek.YedekZamani:dd.MM.yyyy HH:mm}\n\n" +
+                $"Şu anki TÜM veriler bu yedekteki verilerle değiştirilecek; {yedek.YedekZamani:dd.MM.yyyy HH:mm} sonrasında yapılan işlemler kaybolacak. " +
+                "Geri yüklemeden önce mevcut durumun güvenlik yedeği aynı klasöre otomatik alınır.\n\n" +
+                "Diğer bilgisayarlarda program açıksa bağlantıları kesilir. Geri yükleme bitince program yeniden başlar.\n\nDevam edilsin mi?",
+                "Yedekten geri yükle", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return;
+
+        string? guvenlikYedegi = null;
+        if (!await Bekleme.CalistirAsync(this, async () => guvenlikYedegi = await _yedeklemeServisi.GeriYukleAsync(yedek.DosyaYolu)))
+            return;
+        HataYonetimi.Bilgi(this, $"Veritabanı yedekten geri yüklendi.\n\nGeri yüklemeden önceki durumun yedeği: {guvenlikYedegi}\n\n" +
+                                 "Program şimdi yeniden başlatılacak; lütfen yeniden giriş yapın.", "Geri yükleme tamamlandı");
+        Application.Restart();
     }
 }

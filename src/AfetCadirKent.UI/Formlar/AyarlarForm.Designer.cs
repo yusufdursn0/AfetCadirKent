@@ -22,6 +22,7 @@ namespace AfetCadirKent.UI.Formlar
             this.tabRoller = new DevExpress.XtraTab.XtraTabPage();
             this.tabGerekceler = new DevExpress.XtraTab.XtraTabPage();
             this.tabDuyurular = new DevExpress.XtraTab.XtraTabPage();
+            this.tabYedekleme = new DevExpress.XtraTab.XtraTabPage();
             this.layoutKullanici = new DevExpress.XtraLayout.LayoutControl();
             this.chkKPasifler = new DevExpress.XtraEditors.CheckEdit();
             this.gridKullanicilar = new DevExpress.XtraGrid.GridControl();
@@ -127,12 +128,37 @@ namespace AfetCadirKent.UI.Formlar
             this.bosDAlt = new DevExpress.XtraLayout.EmptySpaceItem();
             this.grpDuyuru = new DevExpress.XtraLayout.LayoutControlGroup();
             this.RootDuyuru = new DevExpress.XtraLayout.LayoutControlGroup();
+            this.layoutYedek = new DevExpress.XtraLayout.LayoutControl();
+            this.lblYedekBilgi = new DevExpress.XtraEditors.LabelControl();
+            this.lblYedekAlNot = new DevExpress.XtraEditors.LabelControl();
+            this.btnYedekAl = new DevExpress.XtraEditors.SimpleButton();
+            this.lblGeriYukleNot = new DevExpress.XtraEditors.LabelControl();
+            this.btnGeriYukle = new DevExpress.XtraEditors.SimpleButton();
+            this.gridYedekler = new DevExpress.XtraGrid.GridControl();
+            this.viewYedekler = new DevExpress.XtraGrid.Views.Grid.GridView();
+            this.colYZaman = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.colYIslem = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.colYKullanici = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.colYAciklama = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.lciYedekBilgi = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciYedekAlNot = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciYedekAl = new DevExpress.XtraLayout.LayoutControlItem();
+            this.bosYedekAl = new DevExpress.XtraLayout.EmptySpaceItem();
+            this.grpYedekAl = new DevExpress.XtraLayout.LayoutControlGroup();
+            this.lciGeriYukleNot = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciGeriYukle = new DevExpress.XtraLayout.LayoutControlItem();
+            this.bosGeriYukle = new DevExpress.XtraLayout.EmptySpaceItem();
+            this.grpGeriYukle = new DevExpress.XtraLayout.LayoutControlGroup();
+            this.lciYedekler = new DevExpress.XtraLayout.LayoutControlItem();
+            this.grpYedekGecmisi = new DevExpress.XtraLayout.LayoutControlGroup();
+            this.RootYedek = new DevExpress.XtraLayout.LayoutControlGroup();
             ((System.ComponentModel.ISupportInitialize)(this.tabControl)).BeginInit();
             this.tabControl.SuspendLayout();
             this.tabKullanicilar.SuspendLayout();
             this.tabRoller.SuspendLayout();
             this.tabGerekceler.SuspendLayout();
             this.tabDuyurular.SuspendLayout();
+            this.tabYedekleme.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.layoutKullanici)).BeginInit();
             this.layoutKullanici.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.chkKPasifler.Properties)).BeginInit();
@@ -212,6 +238,22 @@ namespace AfetCadirKent.UI.Formlar
             ((System.ComponentModel.ISupportInitialize)(this.bosDAlt)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.grpDuyuru)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.RootDuyuru)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutYedek)).BeginInit();
+            this.layoutYedek.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridYedekler)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.viewYedekler)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekBilgi)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekAlNot)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekAl)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.bosYedekAl)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpYedekAl)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciGeriYukleNot)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciGeriYukle)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.bosGeriYukle)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpGeriYukle)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekler)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpYedekGecmisi)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.RootYedek)).BeginInit();
             this.SuspendLayout();
             // 
             // tabControl
@@ -226,7 +268,8 @@ namespace AfetCadirKent.UI.Formlar
             this.tabKullanicilar,
             this.tabRoller,
             this.tabGerekceler,
-            this.tabDuyurular});
+            this.tabDuyurular,
+            this.tabYedekleme});
             // 
             // tabKullanicilar
             // 
@@ -255,6 +298,13 @@ namespace AfetCadirKent.UI.Formlar
             this.tabDuyurular.Name = "tabDuyurular";
             this.tabDuyurular.Size = new System.Drawing.Size(1238, 735);
             this.tabDuyurular.Text = "Duyurular";
+            // 
+            // tabYedekleme
+            // 
+            this.tabYedekleme.Controls.Add(this.layoutYedek);
+            this.tabYedekleme.Name = "tabYedekleme";
+            this.tabYedekleme.Size = new System.Drawing.Size(1238, 735);
+            this.tabYedekleme.Text = "Yedekleme";
             // 
             // layoutKullanici
             // 
@@ -1402,6 +1452,265 @@ namespace AfetCadirKent.UI.Formlar
             this.RootDuyuru.Size = new System.Drawing.Size(1238, 735);
             this.RootDuyuru.TextVisible = false;
             // 
+            // layoutYedek
+            // 
+            this.layoutYedek.Controls.Add(this.lblYedekBilgi);
+            this.layoutYedek.Controls.Add(this.lblYedekAlNot);
+            this.layoutYedek.Controls.Add(this.btnYedekAl);
+            this.layoutYedek.Controls.Add(this.lblGeriYukleNot);
+            this.layoutYedek.Controls.Add(this.btnGeriYukle);
+            this.layoutYedek.Controls.Add(this.gridYedekler);
+            this.layoutYedek.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.layoutYedek.Location = new System.Drawing.Point(0, 0);
+            this.layoutYedek.Name = "layoutYedek";
+            this.layoutYedek.Root = this.RootYedek;
+            this.layoutYedek.Size = new System.Drawing.Size(1238, 735);
+            this.layoutYedek.TabIndex = 0;
+            // 
+            // lblYedekBilgi
+            // 
+            this.lblYedekBilgi.Location = new System.Drawing.Point(12, 12);
+            this.lblYedekBilgi.Name = "lblYedekBilgi";
+            this.lblYedekBilgi.AllowHtmlString = true;
+            this.lblYedekBilgi.Appearance.Options.UseTextOptions = true;
+            this.lblYedekBilgi.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
+            this.lblYedekBilgi.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            this.lblYedekBilgi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            this.lblYedekBilgi.Text = "Yedek, veritabanındaki tüm kayıtların (aileler, çadırlar, stok, dağıtımlar, talepler, kullanıcılar, işlem geçmişi) tek bir .bak dosyasına alınmış kopyasıdır. Yedekleri düzenli alın ve bilgisayar dışında (USB bellek vb.) da saklayın. Yedek kişisel ve sağlık bilgileri içerir: paylaşılan ya da bulutla eşitlenen (OneDrive vb.) klasörlere koymayın.";
+            this.lblYedekBilgi.Size = new System.Drawing.Size(1214, 36);
+            this.lblYedekBilgi.StyleController = this.layoutYedek;
+            this.lblYedekBilgi.TabIndex = 1;
+            // 
+            // lblYedekAlNot
+            // 
+            this.lblYedekAlNot.Location = new System.Drawing.Point(24, 85);
+            this.lblYedekAlNot.Name = "lblYedekAlNot";
+            this.lblYedekAlNot.AllowHtmlString = true;
+            this.lblYedekAlNot.Appearance.Options.UseTextOptions = true;
+            this.lblYedekAlNot.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
+            this.lblYedekAlNot.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            this.lblYedekAlNot.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            this.lblYedekAlNot.Text = "Yedek alma sırasında program kullanılmaya devam edilebilir. Dosya adı tarih ve saatle önerilir; alınan yedek kaydedildikten sonra okunarak doğrulanır.";
+            this.lblYedekAlNot.Size = new System.Drawing.Size(561, 88);
+            this.lblYedekAlNot.StyleController = this.layoutYedek;
+            this.lblYedekAlNot.TabIndex = 2;
+            // 
+            // btnYedekAl
+            // 
+            this.btnYedekAl.Location = new System.Drawing.Point(24, 177);
+            this.btnYedekAl.Name = "btnYedekAl";
+            this.btnYedekAl.Text = "Yedek al…";
+            this.btnYedekAl.Size = new System.Drawing.Size(250, 30);
+            this.btnYedekAl.StyleController = this.layoutYedek;
+            this.btnYedekAl.TabIndex = 3;
+            this.btnYedekAl.Click += new System.EventHandler(this.btnYedekAl_Click);
+            // 
+            // lblGeriYukleNot
+            // 
+            this.lblGeriYukleNot.Location = new System.Drawing.Point(633, 85);
+            this.lblGeriYukleNot.Name = "lblGeriYukleNot";
+            this.lblGeriYukleNot.AllowHtmlString = true;
+            this.lblGeriYukleNot.Appearance.Options.UseTextOptions = true;
+            this.lblGeriYukleNot.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
+            this.lblGeriYukleNot.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            this.lblGeriYukleNot.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            this.lblGeriYukleNot.Text = "<b>Dikkat:</b> Geri yükleme, şu anki tüm verilerin yerine yedekteki verileri koyar; yedekten sonra yapılan işlemler kaybolur. Bu yüzden geri yüklemeden hemen önce mevcut durumun güvenlik yedeği otomatik alınır. Geri yükleme bitince program yeniden başlar ve herkesin yeniden giriş yapması gerekir.";
+            this.lblGeriYukleNot.Size = new System.Drawing.Size(561, 88);
+            this.lblGeriYukleNot.StyleController = this.layoutYedek;
+            this.lblGeriYukleNot.TabIndex = 4;
+            // 
+            // btnGeriYukle
+            // 
+            this.btnGeriYukle.Location = new System.Drawing.Point(633, 177);
+            this.btnGeriYukle.Name = "btnGeriYukle";
+            this.btnGeriYukle.Text = "Yedekten geri yükle…";
+            this.btnGeriYukle.Size = new System.Drawing.Size(250, 30);
+            this.btnGeriYukle.StyleController = this.layoutYedek;
+            this.btnGeriYukle.TabIndex = 5;
+            this.btnGeriYukle.Click += new System.EventHandler(this.btnGeriYukle_Click);
+            // 
+            // gridYedekler
+            // 
+            this.gridYedekler.Location = new System.Drawing.Point(24, 281);
+            this.gridYedekler.MainView = this.viewYedekler;
+            this.gridYedekler.Name = "gridYedekler";
+            this.gridYedekler.Size = new System.Drawing.Size(1190, 431);
+            this.gridYedekler.TabIndex = 6;
+            this.gridYedekler.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] {
+            this.viewYedekler});
+            // 
+            // viewYedekler
+            // 
+            this.viewYedekler.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] {
+            this.colYZaman,
+            this.colYIslem,
+            this.colYKullanici,
+            this.colYAciklama});
+            this.viewYedekler.GridControl = this.gridYedekler;
+            this.viewYedekler.Name = "viewYedekler";
+            this.viewYedekler.OptionsBehavior.Editable = false;
+            this.viewYedekler.OptionsView.ShowGroupPanel = false;
+            this.viewYedekler.OptionsView.ShowIndicator = false;
+            // 
+            // colYZaman
+            // 
+            this.colYZaman.Caption = "Zaman";
+            this.colYZaman.FieldName = "Zaman";
+            this.colYZaman.Name = "colYZaman";
+            this.colYZaman.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
+            this.colYZaman.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.colYZaman.Visible = true;
+            this.colYZaman.VisibleIndex = 0;
+            this.colYZaman.Width = 120;
+            // 
+            // colYIslem
+            // 
+            this.colYIslem.Caption = "İşlem";
+            this.colYIslem.FieldName = "Islem";
+            this.colYIslem.Name = "colYIslem";
+            this.colYIslem.Visible = true;
+            this.colYIslem.VisibleIndex = 1;
+            this.colYIslem.Width = 100;
+            // 
+            // colYKullanici
+            // 
+            this.colYKullanici.Caption = "Kullanıcı";
+            this.colYKullanici.FieldName = "KullaniciAdi";
+            this.colYKullanici.Name = "colYKullanici";
+            this.colYKullanici.Visible = true;
+            this.colYKullanici.VisibleIndex = 2;
+            this.colYKullanici.Width = 100;
+            // 
+            // colYAciklama
+            // 
+            this.colYAciklama.Caption = "Açıklama";
+            this.colYAciklama.FieldName = "Aciklama";
+            this.colYAciklama.Name = "colYAciklama";
+            this.colYAciklama.Visible = true;
+            this.colYAciklama.VisibleIndex = 3;
+            this.colYAciklama.Width = 600;
+            // 
+            // lciYedekBilgi
+            // 
+            this.lciYedekBilgi.Control = this.lblYedekBilgi;
+            this.lciYedekBilgi.Location = new System.Drawing.Point(0, 0);
+            this.lciYedekBilgi.MaxSize = new System.Drawing.Size(0, 40);
+            this.lciYedekBilgi.MinSize = new System.Drawing.Size(100, 40);
+            this.lciYedekBilgi.Name = "lciYedekBilgi";
+            this.lciYedekBilgi.Size = new System.Drawing.Size(1218, 40);
+            this.lciYedekBilgi.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciYedekBilgi.TextVisible = false;
+            // 
+            // lciYedekAlNot
+            // 
+            this.lciYedekAlNot.Control = this.lblYedekAlNot;
+            this.lciYedekAlNot.Location = new System.Drawing.Point(0, 0);
+            this.lciYedekAlNot.MaxSize = new System.Drawing.Size(0, 92);
+            this.lciYedekAlNot.MinSize = new System.Drawing.Size(100, 92);
+            this.lciYedekAlNot.Name = "lciYedekAlNot";
+            this.lciYedekAlNot.Size = new System.Drawing.Size(585, 92);
+            this.lciYedekAlNot.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciYedekAlNot.TextVisible = false;
+            // 
+            // lciYedekAl
+            // 
+            this.lciYedekAl.Control = this.btnYedekAl;
+            this.lciYedekAl.Location = new System.Drawing.Point(0, 92);
+            this.lciYedekAl.MaxSize = new System.Drawing.Size(0, 34);
+            this.lciYedekAl.MinSize = new System.Drawing.Size(80, 34);
+            this.lciYedekAl.Name = "lciYedekAl";
+            this.lciYedekAl.Size = new System.Drawing.Size(254, 34);
+            this.lciYedekAl.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciYedekAl.TextVisible = false;
+            // 
+            // bosYedekAl
+            // 
+            this.bosYedekAl.Location = new System.Drawing.Point(254, 92);
+            this.bosYedekAl.Name = "bosYedekAl";
+            this.bosYedekAl.Size = new System.Drawing.Size(331, 34);
+            // 
+            // grpYedekAl
+            // 
+            this.grpYedekAl.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.lciYedekAlNot,
+            this.lciYedekAl,
+            this.bosYedekAl});
+            this.grpYedekAl.Location = new System.Drawing.Point(0, 40);
+            this.grpYedekAl.Name = "grpYedekAl";
+            this.grpYedekAl.Size = new System.Drawing.Size(609, 166);
+            this.grpYedekAl.Text = "Yedek al";
+            // 
+            // lciGeriYukleNot
+            // 
+            this.lciGeriYukleNot.Control = this.lblGeriYukleNot;
+            this.lciGeriYukleNot.Location = new System.Drawing.Point(0, 0);
+            this.lciGeriYukleNot.MaxSize = new System.Drawing.Size(0, 92);
+            this.lciGeriYukleNot.MinSize = new System.Drawing.Size(100, 92);
+            this.lciGeriYukleNot.Name = "lciGeriYukleNot";
+            this.lciGeriYukleNot.Size = new System.Drawing.Size(585, 92);
+            this.lciGeriYukleNot.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciGeriYukleNot.TextVisible = false;
+            // 
+            // lciGeriYukle
+            // 
+            this.lciGeriYukle.Control = this.btnGeriYukle;
+            this.lciGeriYukle.Location = new System.Drawing.Point(0, 92);
+            this.lciGeriYukle.MaxSize = new System.Drawing.Size(0, 34);
+            this.lciGeriYukle.MinSize = new System.Drawing.Size(80, 34);
+            this.lciGeriYukle.Name = "lciGeriYukle";
+            this.lciGeriYukle.Size = new System.Drawing.Size(254, 34);
+            this.lciGeriYukle.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciGeriYukle.TextVisible = false;
+            // 
+            // bosGeriYukle
+            // 
+            this.bosGeriYukle.Location = new System.Drawing.Point(254, 92);
+            this.bosGeriYukle.Name = "bosGeriYukle";
+            this.bosGeriYukle.Size = new System.Drawing.Size(331, 34);
+            // 
+            // grpGeriYukle
+            // 
+            this.grpGeriYukle.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.lciGeriYukleNot,
+            this.lciGeriYukle,
+            this.bosGeriYukle});
+            this.grpGeriYukle.Location = new System.Drawing.Point(609, 40);
+            this.grpGeriYukle.Name = "grpGeriYukle";
+            this.grpGeriYukle.Size = new System.Drawing.Size(609, 166);
+            this.grpGeriYukle.Text = "Yedekten geri yükle";
+            // 
+            // lciYedekler
+            // 
+            this.lciYedekler.Control = this.gridYedekler;
+            this.lciYedekler.Location = new System.Drawing.Point(0, 0);
+            this.lciYedekler.MinSize = new System.Drawing.Size(300, 100);
+            this.lciYedekler.Name = "lciYedekler";
+            this.lciYedekler.Size = new System.Drawing.Size(1194, 469);
+            this.lciYedekler.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciYedekler.TextVisible = false;
+            // 
+            // grpYedekGecmisi
+            // 
+            this.grpYedekGecmisi.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.lciYedekler});
+            this.grpYedekGecmisi.Location = new System.Drawing.Point(0, 206);
+            this.grpYedekGecmisi.Name = "grpYedekGecmisi";
+            this.grpYedekGecmisi.Size = new System.Drawing.Size(1218, 509);
+            this.grpYedekGecmisi.Text = "Yedekleme geçmişi";
+            // 
+            // RootYedek
+            // 
+            this.RootYedek.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
+            this.RootYedek.GroupBordersVisible = false;
+            this.RootYedek.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.lciYedekBilgi,
+            this.grpYedekAl,
+            this.grpGeriYukle,
+            this.grpYedekGecmisi});
+            this.RootYedek.Name = "RootYedek";
+            this.RootYedek.Size = new System.Drawing.Size(1238, 735);
+            this.RootYedek.TextVisible = false;
+            // 
             // AyarlarForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1418,6 +1727,7 @@ namespace AfetCadirKent.UI.Formlar
             this.tabRoller.ResumeLayout(false);
             this.tabGerekceler.ResumeLayout(false);
             this.tabDuyurular.ResumeLayout(false);
+            this.tabYedekleme.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.layoutKullanici)).EndInit();
             this.layoutKullanici.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.chkKPasifler.Properties)).EndInit();
@@ -1497,6 +1807,22 @@ namespace AfetCadirKent.UI.Formlar
             ((System.ComponentModel.ISupportInitialize)(this.bosDAlt)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.grpDuyuru)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.RootDuyuru)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutYedek)).EndInit();
+            this.layoutYedek.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.gridYedekler)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.viewYedekler)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekBilgi)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekAlNot)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekAl)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.bosYedekAl)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpYedekAl)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciGeriYukleNot)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciGeriYukle)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.bosGeriYukle)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpGeriYukle)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciYedekler)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpYedekGecmisi)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.RootYedek)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -1508,6 +1834,7 @@ namespace AfetCadirKent.UI.Formlar
         private DevExpress.XtraTab.XtraTabPage tabRoller;
         private DevExpress.XtraTab.XtraTabPage tabGerekceler;
         private DevExpress.XtraTab.XtraTabPage tabDuyurular;
+        private DevExpress.XtraTab.XtraTabPage tabYedekleme;
         private DevExpress.XtraLayout.LayoutControl layoutKullanici;
         private DevExpress.XtraEditors.CheckEdit chkKPasifler;
         private DevExpress.XtraGrid.GridControl gridKullanicilar;
@@ -1613,5 +1940,29 @@ namespace AfetCadirKent.UI.Formlar
         private DevExpress.XtraLayout.EmptySpaceItem bosDAlt;
         private DevExpress.XtraLayout.LayoutControlGroup grpDuyuru;
         private DevExpress.XtraLayout.LayoutControlGroup RootDuyuru;
+        private DevExpress.XtraLayout.LayoutControl layoutYedek;
+        private DevExpress.XtraEditors.LabelControl lblYedekBilgi;
+        private DevExpress.XtraEditors.LabelControl lblYedekAlNot;
+        private DevExpress.XtraEditors.SimpleButton btnYedekAl;
+        private DevExpress.XtraEditors.LabelControl lblGeriYukleNot;
+        private DevExpress.XtraEditors.SimpleButton btnGeriYukle;
+        private DevExpress.XtraGrid.GridControl gridYedekler;
+        private DevExpress.XtraGrid.Views.Grid.GridView viewYedekler;
+        private DevExpress.XtraGrid.Columns.GridColumn colYZaman;
+        private DevExpress.XtraGrid.Columns.GridColumn colYIslem;
+        private DevExpress.XtraGrid.Columns.GridColumn colYKullanici;
+        private DevExpress.XtraGrid.Columns.GridColumn colYAciklama;
+        private DevExpress.XtraLayout.LayoutControlItem lciYedekBilgi;
+        private DevExpress.XtraLayout.LayoutControlItem lciYedekAlNot;
+        private DevExpress.XtraLayout.LayoutControlItem lciYedekAl;
+        private DevExpress.XtraLayout.EmptySpaceItem bosYedekAl;
+        private DevExpress.XtraLayout.LayoutControlGroup grpYedekAl;
+        private DevExpress.XtraLayout.LayoutControlItem lciGeriYukleNot;
+        private DevExpress.XtraLayout.LayoutControlItem lciGeriYukle;
+        private DevExpress.XtraLayout.EmptySpaceItem bosGeriYukle;
+        private DevExpress.XtraLayout.LayoutControlGroup grpGeriYukle;
+        private DevExpress.XtraLayout.LayoutControlItem lciYedekler;
+        private DevExpress.XtraLayout.LayoutControlGroup grpYedekGecmisi;
+        private DevExpress.XtraLayout.LayoutControlGroup RootYedek;
     }
 }
