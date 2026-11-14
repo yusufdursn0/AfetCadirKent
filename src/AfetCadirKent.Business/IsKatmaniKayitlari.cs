@@ -25,7 +25,7 @@ namespace AfetCadirKent.Business;
 public static class IsKatmaniKayitlari
 {
     public static IServiceCollection IsKatmaniniEkle(this IServiceCollection servisler, OllamaAyarlari ollamaAyarlari,
-        DepoAyarlari depoAyarlari)
+        DepoAyarlari depoAyarlari, YedeklemeAyarlari? yedeklemeAyarlari = null)
     {
         ArgumentNullException.ThrowIfNull(ollamaAyarlari);
         ArgumentNullException.ThrowIfNull(depoAyarlari);
@@ -35,6 +35,7 @@ public static class IsKatmaniKayitlari
         servisler.AddSingleton<IOturum>(sp => sp.GetRequiredService<Oturum>());
         servisler.AddSingleton(ollamaAyarlari);
         servisler.AddSingleton(depoAyarlari);
+        servisler.AddSingleton(yedeklemeAyarlari ?? new YedeklemeAyarlari());
         servisler.AddSingleton(_ => GerekceDegerlendirici.Varsayilan());
 
         // Yapay zeka: farklı bir sağlayıcıya geçmek için yalnızca bu kayıt değişir (REQ-139).
@@ -64,6 +65,7 @@ public static class IsKatmaniKayitlari
         servisler.AddSingleton<IDuyuruServisi, DuyuruServisi>();
         servisler.AddSingleton<IGerekceAyarServisi, GerekceAyarServisi>();
         servisler.AddSingleton<IRaporServisi, RaporServisi>();
+        servisler.AddSingleton<IYedeklemeServisi, YedeklemeServisi>();
         return servisler;
     }
 }

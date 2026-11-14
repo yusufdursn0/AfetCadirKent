@@ -1,3 +1,4 @@
+using AfetCadirKent.Business.Ayarlar;
 using Microsoft.EntityFrameworkCore;
 
 namespace AfetCadirKent.Business.Denetim;
@@ -79,6 +80,7 @@ public static class KayitTurleri
         [nameof(Vardiya)] = "Vardiya",
         [nameof(Duyuru)] = "Duyuru",
         [nameof(Gerekce)] = "Gerekçe ayarı",
+        [YedeklemeServisi.VarlikAdi] = "Veritabanı yedeği",
     };
 
     /// <summary>Türkçe ad; listede olmayan tür için varlık adının kendisi.</summary>

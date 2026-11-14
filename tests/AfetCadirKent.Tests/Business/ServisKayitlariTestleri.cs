@@ -53,6 +53,7 @@ public class ServisKayitlariTestleri(VeritabaniFixture fixture)
     [InlineData(typeof(IDuyuruServisi))]
     [InlineData(typeof(IGerekceAyarServisi))]
     [InlineData(typeof(IRaporServisi))]
+    [InlineData(typeof(IYedeklemeServisi))]
     [InlineData(typeof(IYapayZekaServisi))]
     public void HerServisCozulur(Type servisTuru)
     {

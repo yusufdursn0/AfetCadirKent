@@ -52,6 +52,15 @@ public sealed class KurulumVeritabaniFixture() : TestVeritabaniTemel(Ad)
     public const string Ad = "AfetCadirKent_Test_Kurulum";
 }
 
+/// <summary>
+/// Yedekleme testlerinin veritabanı (AfetCadirKent_Test_Yedek): geri yükleme veritabanını tek kullanıcıya alıp diğer
+/// bağlantıları kestiği için paylaşılan test veritabanında çalıştırılamaz.
+/// </summary>
+public sealed class YedekVeritabaniFixture() : TestVeritabaniTemel(Ad)
+{
+    public const string Ad = "AfetCadirKent_Test_Yedek";
+}
+
 [CollectionDefinition(Ad)]
 public class VeritabaniKoleksiyonu : ICollectionFixture<VeritabaniFixture>
 {
@@ -62,4 +71,10 @@ public class VeritabaniKoleksiyonu : ICollectionFixture<VeritabaniFixture>
 public class KurulumKoleksiyonu : ICollectionFixture<KurulumVeritabaniFixture>
 {
     public const string Ad = "Kurulum";
+}
+
+[CollectionDefinition(Ad)]
+public class YedekKoleksiyonu : ICollectionFixture<YedekVeritabaniFixture>
+{
+    public const string Ad = "Yedek";
 }
