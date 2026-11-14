@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AfetCadirKent.Business.Ortak;
 
@@ -31,22 +32,55 @@ public static class ServisYardimcilari
     public static async Task KaydetVeGecmiseYazAsync(this IVeriOturumu veri, IOturum oturum, DateTime zaman,
         IslemTuru tur, string varlikAdi, Func<int?> varlikId, Func<string> aciklama, CancellationToken iptal = default)
     {
-        await using var islem = await veri.IslemBaslatAsync(iptal);
+        await using var islem = await veri.GuvenliIslemBaslatAsync(iptal);
         await veri.GuvenliKaydetAsync(iptal);
         veri.IslemKaydet(oturum, zaman, tur, varlikAdi, varlikId(), aciklama());
         await veri.GuvenliKaydetAsync(iptal);
-        await islem.CommitAsync(iptal);
+        await islem.OnaylaAsync(iptal);
+    }
+
+    /// <summary>Veritabanı işlemi (transaction) başlatır; bağlantı kurulamazsa hiçbir şey kaydedilmemiştir.</summary>
+    public static async Task<IDbContextTransaction> GuvenliIslemBaslatAsync(this IVeriOturumu veri, CancellationToken iptal = default)
+    {
+        try
+        {
+            return await veri.IslemBaslatAsync(iptal);
+        }
+        catch (Exception ex) when (BaglantiHatasi.Mi(ex))
+        {
+            throw new BaglantiKesildiException(kayitBelirsiz: false, ex);
+        }
     }
 
     /// <summary>
-    /// Kaydeder; eşzamanlılık ve tekillik ihlallerini kullanıcıya anlaşılır istisnalara çevirir.
+    /// Kaydeder; eşzamanlılık, tekillik ve bağlantı hatalarını kullanıcıya anlaşılır istisnalara çevirir.
     /// Diğer veritabanı hataları olduğu gibi yükselir (UI loglar ve "kaydedilemedi" der).
+    /// Açık bir veritabanı işlemi yoksa kayıt kendi işlemi içinde yapılır; böylece bağlantı koptuğunda sonucun
+    /// "kaydedilmedi" mi (onaydan önce) yoksa "belirsiz" mi (onay sırasında) olduğu kesin bilinir (M14).
     /// </summary>
     public static async Task GuvenliKaydetAsync(this IVeriOturumu veri, CancellationToken iptal = default)
+    {
+        if (veri.IslemVar)
+        {
+            await CevirerekKaydetAsync(veri, iptal);
+            return;
+        }
+
+        await using var islem = await veri.GuvenliIslemBaslatAsync(iptal);
+        await CevirerekKaydetAsync(veri, iptal);
+        await islem.OnaylaAsync(iptal);
+    }
+
+    private static async Task CevirerekKaydetAsync(IVeriOturumu veri, CancellationToken iptal)
     {
         try
         {
             await veri.KaydetAsync(iptal);
+        }
+        catch (Exception ex) when (BaglantiHatasi.Mi(ex))
+        {
+            // Onaylanmamış işlem bağlantı kopunca sunucuda geri alınır.
+            throw new BaglantiKesildiException(kayitBelirsiz: false, ex);
         }
         catch (DbUpdateConcurrencyException)
         {

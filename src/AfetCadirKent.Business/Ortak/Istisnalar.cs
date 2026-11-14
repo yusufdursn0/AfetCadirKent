@@ -12,3 +12,19 @@ public class EszamanlilikException() : IsKuraliException(
 
 /// <summary>Aranan kayıt bulunamadı (silinmiş/pasif ya da kullanıcının görme yetkisi dışında).</summary>
 public class KayitBulunamadiException(string kayit) : IsKuraliException($"{kayit} bulunamadı.");
+
+/// <summary>
+/// Veritabanı bağlantısı yazma sırasında koptu (M14: "bağlantı kesilirse işlemin kaydedilip kaydedilmediği açıkça
+/// gösterilir"). <see cref="KayitBelirsiz"/> false ise işlem kesin olarak kaydedilmedi (veritabanı işlemi geri alındı);
+/// true ise bağlantı tam onay anında koptu, kaydın durumu ancak liste yenilenince görülebilir.
+/// </summary>
+public class BaglantiKesildiException(bool kayitBelirsiz, Exception icHata) : Exception(
+    kayitBelirsiz
+        ? "Veritabanı bağlantısı işlem onaylanırken kesildi. İşlemin kaydedilip kaydedilmediği doğrulanamadı.\n\n" +
+          "Aynı işlemi ikinci kez yapmamak için bağlantı düzelince önce listeyi yenileyip kaydın oluşup oluşmadığını kontrol edin."
+        : "Veritabanı bağlantısı kesildi. İşlem KAYDEDİLMEDİ, hiçbir değişiklik yapılmadı.\n\n" +
+          "Bağlantı düzelince işlemi tekrar yapabilirsiniz.",
+    icHata)
+{
+    public bool KayitBelirsiz { get; } = kayitBelirsiz;
+}

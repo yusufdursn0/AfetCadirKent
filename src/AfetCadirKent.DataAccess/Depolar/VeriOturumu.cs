@@ -14,6 +14,9 @@ public interface IVeriOturumu : IAsyncDisposable, IDisposable
     Task<int> KaydetAsync(CancellationToken iptal = default);
 
     Task<IDbContextTransaction> IslemBaslatAsync(CancellationToken iptal = default);
+
+    /// <summary>Açık (henüz onaylanmamış) bir veritabanı işlemi (transaction) var mı.</summary>
+    bool IslemVar { get; }
 }
 
 public sealed class VeriOturumu(AfetDbContext context) : IVeriOturumu
@@ -37,6 +40,8 @@ public sealed class VeriOturumu(AfetDbContext context) : IVeriOturumu
 
     public Task<IDbContextTransaction> IslemBaslatAsync(CancellationToken iptal = default) =>
         Context.Database.BeginTransactionAsync(iptal);
+
+    public bool IslemVar => Context.Database.CurrentTransaction is not null;
 
     public void Dispose() => Context.Dispose();
 

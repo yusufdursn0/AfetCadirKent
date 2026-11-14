@@ -17,6 +17,20 @@ public static class HataYonetimi
     {
         switch (hata)
         {
+            case BaglantiKesildiException kesinti:
+                Log.Warning(hata, "Yazma sırasında veritabanı bağlantısı kesildi (kayıt belirsiz: {Belirsiz})", kesinti.KayitBelirsiz);
+                XtraMessageBox.Show(sahip, hata.Message,
+                    kesinti.KayitBelirsiz ? "Bağlantı kesildi – sonuç belirsiz" : "Bağlantı kesildi – kaydedilmedi",
+                    MessageBoxButtons.OK, kesinti.KayitBelirsiz ? MessageBoxIcon.Warning : MessageBoxIcon.Error);
+                break;
+            case not IsKuraliException when BaglantiHatasi.Mi(hata):
+                // Yazmalar BaglantiKesildiException ile gelir; buraya yalnızca okuma sırasındaki kopmalar düşer.
+                Log.Warning(hata, "Okuma sırasında veritabanına ulaşılamadı");
+                XtraMessageBox.Show(sahip,
+                    "Veritabanına ulaşılamadı; bilgiler okunamadı ve işlem yapılamadı.\n\n" +
+                    "Bağlantı düzelince ekranı yenileyip tekrar deneyin.",
+                    "Bağlantı kesildi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                break;
             case YetkisizIslemException:
                 Uyari(sahip, hata.Message, "Yetki yok");
                 break;

@@ -29,7 +29,7 @@ public class KurulumServisi(IVeriOturumuFabrikasi veriFabrikasi, IOturum oturum,
         var simdi = zaman.Simdi();
         var yonetici = KullaniciOlusturucu.Olustur(bilgi, RolTuru.Koordinator, simdi);
 
-        await using var islem = await veri.IslemBaslatAsync(iptal);
+        await using var islem = await veri.GuvenliIslemBaslatAsync(iptal);
         veri.Repo<Gorevli>().Ekle(yonetici);
         await veri.GuvenliKaydetAsync(iptal);
 
@@ -40,7 +40,7 @@ public class KurulumServisi(IVeriOturumuFabrikasi veriFabrikasi, IOturum oturum,
         veri.IslemKaydet(oturum, simdi, IslemTuru.Olusturma, nameof(Gorevli), yonetici.Id,
             $"İlk kurulum: Koordinatör hesabı oluşturuldu ({yonetici.KullaniciAdi}).");
         await veri.GuvenliKaydetAsync(iptal);
-        await islem.CommitAsync(iptal);
+        await islem.OnaylaAsync(iptal);
         return KullaniciOlusturucu.Ozet(yonetici);
     }
 }
