@@ -15,7 +15,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// olası eşleşme, yazılı ve görüşmeye dayalı doğrulama, sonuçla kapatma. Bulunan kişinin çadır ve iletişim bilgisi gösterilmez.
 /// Kurallar <see cref="IYakinBulmaServisi"/>'ndedir.
 /// </summary>
-public partial class YakinBulmaForm : XtraForm
+public partial class YakinBulmaForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record AdaySatiri(int KisiId, string KisiNo, string AdSoyad, int Yas, string Cinsiyet, string? Memleket,
         string MemleketUyumu, string Durum, string Fotograf, bool FotografVar);
@@ -70,6 +70,8 @@ public partial class YakinBulmaForm : XtraForm
         await AileleriYukleAsync();
         await YenileAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     private YakinBulmaOzeti? SeciliBasvuru => viewBasvurular.GetFocusedRow() as YakinBulmaOzeti;
     private AdaySatiri? SeciliAday => viewAdaylar.GetFocusedRow() as AdaySatiri;

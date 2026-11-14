@@ -13,7 +13,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// Ekran 9 – Stok girişi (REQ-208): ürün, parti numarası, miktar, son kullanma tarihi ve bağışçı ile yeni parti açılır.
 /// Bağışçı kaydı da bu ekrandan yapılır (şartname Ekran 9). Kurallar (pasif ürün, geçmiş SKT, pozitif miktar) Business'tadır.
 /// </summary>
-public partial class StokGirisiForm : XtraForm
+public partial class StokGirisiForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record BagisciSatiri(int Id, string Ad, string? Telefon, string? Aciklama, string KayitDurumu, bool Aktif);
 
@@ -50,6 +50,8 @@ public partial class StokGirisiForm : XtraForm
         base.OnShown(e);
         await YenileAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     private async Task YenileAsync(int? secilecekBagisciId = null)
     {

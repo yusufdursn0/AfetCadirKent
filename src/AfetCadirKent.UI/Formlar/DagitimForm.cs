@@ -15,7 +15,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// onay ve FEFO ile partilerden ayırma, teslim ve kısmi teslimat, teslim iptali, liste iptali ve gün sonu.
 /// Hak, tekrar alma süresi, ayırma ve stok hesaplarının tamamı <see cref="IDagitimServisi"/>'ndedir.
 /// </summary>
-public partial class DagitimForm : XtraForm
+public partial class DagitimForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record ListeSatiri(int Id, string UrunAdi, string Durum, DagitimDurumu DurumDegeri, int SatirSayisi, decimal ToplamHak,
         decimal ToplamTeslim, decimal ToplamBekleyen, decimal AcikAyrilan, DateTime Tarih);
@@ -77,6 +77,8 @@ public partial class DagitimForm : XtraForm
             await Bekleme.CalistirAsync(this, () => _dagitimServisi.OncekiGunleriKapatAsync());
         await YenileAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     private ListeSatiri? SeciliListe => viewListeler.GetFocusedRow() as ListeSatiri;
     private AileSatiri? SeciliSatir => viewSatirlar.GetFocusedRow() as AileSatiri;

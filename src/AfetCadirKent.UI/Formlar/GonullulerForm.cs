@@ -15,7 +15,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// görev ataması (görev tanımı ve/veya açık talep). Takvimde doğrudan düzenleme kapalıdır; vardiyalar alttaki alanlardan
 /// kaydedilir ki çakışma ve süre kuralları <see cref="IGonulluServisi"/>'nde denetlensin.
 /// </summary>
-public partial class GonullulerForm : XtraForm
+public partial class GonullulerForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record GonulluSatiri(int Id, string AdSoyad, string Ad, string Soyad, string? Telefon, string UzmanlikAlani, string? Notlar,
         int VardiyaSayisi, DateTime? SonrakiVardiya, string KayitDurumu, bool Aktif);
@@ -97,6 +97,12 @@ public partial class GonullulerForm : XtraForm
     {
         base.OnShown(e);
         await SecenekleriYukleAsync();
+        await GonulluleriYukleAsync();
+        await TakvimiYukleAsync();
+    }
+
+    public async Task EkraniYenileAsync()
+    {
         await GonulluleriYukleAsync();
         await TakvimiYukleAsync();
     }

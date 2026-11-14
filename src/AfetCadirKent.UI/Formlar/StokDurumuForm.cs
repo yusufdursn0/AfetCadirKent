@@ -16,7 +16,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// iade, hasar/fire ve sayım; stok hareketleri ve geri alma; kritik seviye ve SKT uyarıları, SKT'si geçenlerin fireye düşülmesi;
 /// iki ayrı stok tahmini ve hesabın dayandığı dönem. Hesapların tamamı <see cref="IStokServisi"/>'ndedir.
 /// </summary>
-public partial class StokDurumuForm : XtraForm
+public partial class StokDurumuForm : XtraForm, IYenilenebilirEkran
 {
     private enum PartiIslemi
     {
@@ -102,6 +102,11 @@ public partial class StokDurumuForm : XtraForm
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        await EkraniYenileAsync();
+    }
+
+    public async Task EkraniYenileAsync()
+    {
         await YenileAsync();
         await HareketleriYukleAsync();
     }

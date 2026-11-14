@@ -23,7 +23,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// mükerrer kontrol uyarıları, ailenin destek önceliği ile malzeme ihtiyaçları (iki ayrı alan), açıklamalı gerekçe
 /// değişiklikleri, aileden ayırma ve aileyi pasif yapma. Tüm kurallar Business'tadır; ekran yalnızca girdi alır ve gösterir.
 /// </summary>
-public partial class AileKayitForm : XtraForm
+public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record AileSecenegi(int Id, string AileNo, string AileAdi, int UyeSayisi)
     {
@@ -111,6 +111,14 @@ public partial class AileKayitForm : XtraForm
     {
         base.OnShown(e);
         await AileListesiniYukleAsync();
+    }
+
+    /// <summary>Çakışmadan sonra aile listesi ve açık aile güncel veriyle yeniden yüklenir.</summary>
+    public async Task EkraniYenileAsync()
+    {
+        await AileListesiniYukleAsync();
+        if (_aile is { } aile)
+            await AileyiYukleAsync(aile.Id);
     }
 
     // ---------------------------------------------------------------- Yükleme ve gösterim

@@ -13,7 +13,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// bekleyen), yer açılan çadırlar ve her biri için sistemin önerdiği aile, görevli onayıyla yerleştirme. Tek çadıra sığmayan
 /// aile için iki çadırlık öneri ve kişi seçimi ortak öneri panelinden yapılır. Sıralama ve öneri kuralı Business'tadır.
 /// </summary>
-public partial class BeklemeListesiForm : XtraForm
+public partial class BeklemeListesiForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record BekleyenSatiri(int Sira, int KayitId, int AileId, string AileNo, string AileAdi, int KisiSayisi, string Oncelik,
         string Gerekceler, DateTime EklenmeZamani, string BeklemeSuresi, string? Aciklama);
@@ -46,6 +46,8 @@ public partial class BeklemeListesiForm : XtraForm
         base.OnShown(e);
         await YenileAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     private BekleyenSatiri? SeciliBekleyen => viewBekleyenler.GetFocusedRow() as BekleyenSatiri;
     private YerAcilanSatiri? SeciliYerAcilan => viewYerAcilan.GetFocusedRow() as YerAcilanSatiri;

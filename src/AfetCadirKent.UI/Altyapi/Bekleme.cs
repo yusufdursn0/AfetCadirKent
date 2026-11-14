@@ -1,3 +1,4 @@
+using AfetCadirKent.Business.Ortak;
 using DevExpress.XtraSplashScreen;
 
 namespace AfetCadirKent.UI.Altyapi;
@@ -27,7 +28,11 @@ public static class Bekleme
                 katman = null;
             }
 
-            HataYonetimi.Goster(kaplanacak.FindForm(), ex);
+            var form = kaplanacak.FindForm();
+            HataYonetimi.Goster(form, ex);
+            // Çakışmada (RowVersion) ekran güncel veriyle yenilenir; kullanıcı son durumu görüp yeniden dener (M14).
+            if (ex is EszamanlilikException && form is IYenilenebilirEkran ekran)
+                await YenileAsync(form, ekran);
             return false;
         }
         finally
@@ -36,4 +41,25 @@ public static class Bekleme
                 SplashScreenManager.CloseOverlayForm(katman);
         }
     }
+
+    private static async Task YenileAsync(Form form, IYenilenebilirEkran ekran)
+    {
+        try
+        {
+            await ekran.EkraniYenileAsync();
+        }
+        catch (Exception ex)
+        {
+            HataYonetimi.Goster(form, ex);
+        }
+    }
+}
+
+/// <summary>
+/// Kayıt değiştiren ekranlar: eşzamanlılık çakışmasından sonra <see cref="Bekleme"/> bu ekranı güncel veriyle
+/// yeniden yükler, böylece "Liste yenilendi" mesajı gerçekten doğru olur.
+/// </summary>
+public interface IYenilenebilirEkran
+{
+    Task EkraniYenileAsync();
 }

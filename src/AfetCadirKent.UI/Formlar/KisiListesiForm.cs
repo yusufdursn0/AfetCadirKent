@@ -16,7 +16,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// Ekran 5 – Kişi listesi ve arama: filtreleme (Türkçe karakter farkı yok sayılır), durum değiştirme, pasif yapma ve
 /// kişinin hareket geçmişi (REQ-204). Refakatsiz çocuk ve sağlık notu süzmesini Business yapar.
 /// </summary>
-public partial class KisiListesiForm : XtraForm
+public partial class KisiListesiForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record KisiSatiri(int Id, int AileId, string KisiNo, string AdSoyad, int Yas, string Cinsiyet, string Aile,
         string Durum, string? Memleket, string? TcKimlikNo, DateTime KayitZamani, string KayitDurumu);
@@ -56,6 +56,8 @@ public partial class KisiListesiForm : XtraForm
         base.OnShown(e);
         await ListeleAsync();
     }
+
+    public Task EkraniYenileAsync() => ListeleAsync(SeciliSatir?.Id);
 
     private KisiSatiri? SeciliSatir => viewKisiler.GetFocusedRow() as KisiSatiri;
 

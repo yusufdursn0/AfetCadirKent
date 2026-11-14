@@ -14,7 +14,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// Ekran 8 – Ürün tanımları (REQ-207): ürün, kategori, birim, hesaplama türü (kişi/aile/bebek başı), hak miktarı, tekrar alma süresi
 /// ve kritik seviye. Kullanılmış ürün silinmez, pasif yapılır; kurallar <see cref="IUrunServisi"/>'ndedir.
 /// </summary>
-public partial class UrunTanimlariForm : XtraForm
+public partial class UrunTanimlariForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record UrunSatiri(int Id, string Ad, string Kategori, string Birim, string Hesaplama, decimal HakMiktari,
         int TekrarAlmaGunu, decimal KritikSeviye, string KayitDurumu, Urun Urun);
@@ -52,6 +52,8 @@ public partial class UrunTanimlariForm : XtraForm
         base.OnShown(e);
         await YenileAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     private UrunSatiri? Secili => viewUrunler.GetFocusedRow() as UrunSatiri;
 

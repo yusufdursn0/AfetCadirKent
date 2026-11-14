@@ -16,7 +16,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// değişikliği; yer açılan çadıra bekleme listesinden aile önerisi; aile için çadır önerisi ve görevli onayı; yer yoksa
 /// bekleme listesine alma. "Tanımlar" sekmesinde bölge ve çadır ekle/güncelle/sil/pasif yap (REQ-180).
 /// </summary>
-public partial class CadirPlaniForm : XtraForm
+public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record CadirdakiSatir(int Id, string KisiNo, string AdSoyad, int Yas, string Durum, string Aile, DateTime Baslangic);
 
@@ -95,6 +95,8 @@ public partial class CadirPlaniForm : XtraForm
         _yuklendi = true;
         await IstenenAileyiAcAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     /// <summary>
     /// Başka bir ekrandan (ör. aile kaydı) aileyi yerleştirmek için açar: aile seçilir ve çadır önerisi getirilir.

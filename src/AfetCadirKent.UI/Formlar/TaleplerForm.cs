@@ -16,7 +16,7 @@ namespace AfetCadirKent.UI.Formlar;
 /// (sağlık talebi öncelik almadan sağlık personeline gider), atama, durum takibi ve zorunlu sonuçla kapatma.
 /// Rol bazlı görünürlük, atama yetkisi ve durum geçişleri <see cref="ITalepServisi"/>'ndedir.
 /// </summary>
-public partial class TaleplerForm : XtraForm
+public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
 {
     private const string AcikFiltre = "acik";
     private const string SiniflandirilmamisFiltre = "sinifsiz";
@@ -103,6 +103,8 @@ public partial class TaleplerForm : XtraForm
         await SecenekleriYukleAsync();
         await YenileAsync();
     }
+
+    public Task EkraniYenileAsync() => YenileAsync();
 
     private TalepOzeti? SeciliTalep => viewTalepler.GetFocusedRow() is TalepSatiri s ? _talepler.FirstOrDefault(t => t.Id == s.Id) : null;
 
