@@ -199,6 +199,14 @@ public partial class AnaForm : RibbonForm
         foreach (var (tur, sayi) in talepler)
             seri.Points.Add(new SeriesPoint(tur, sayi));
         chartTalepler.Series.Add(seri);
+
+        // Talep sayısı tam sayıdır: eksende 0,3 / 0,6 gibi ara değerler gösterilmez.
+        if (chartTalepler.Diagram is XYDiagram diyagram)
+        {
+            diyagram.AxisY.NumericScaleOptions.AutoGrid = false;
+            diyagram.AxisY.NumericScaleOptions.GridSpacing = Math.Max(1, Math.Ceiling(talepler.Values.Max() / 5.0));
+            diyagram.AxisY.Label.TextPattern = "{V:0}";
+        }
     }
 
     private static void Gorunur(DevExpress.XtraLayout.LayoutControlItem oge, bool gorunur) =>
@@ -208,6 +216,20 @@ public partial class AnaForm : RibbonForm
         $"<size=+14><b>{deger}</b></size><br><color=gray>{aciklama}</color>";
 
     private async void bbiYenile_ItemClick(object? sender, ItemClickEventArgs e) => await YenileAsync();
+
+    /// <summary>Ekranı açar; ekran kapanınca göstergeler (kişi, boş yatak, stok uyarıları…) güncel veriyle yenilenir.</summary>
+    private void AltEkranAc<T>() where T : Form
+    {
+        var ekran = _formAcici.EkranAc<T>(this);
+        ekran.FormClosed -= AltEkranKapandi;
+        ekran.FormClosed += AltEkranKapandi;
+    }
+
+    private async void AltEkranKapandi(object? sender, FormClosedEventArgs e)
+    {
+        if (!IsDisposed && !Disposing)
+            await YenileAsync();
+    }
 
     private async void bbiGunlukOzet_ItemClick(object? sender, ItemClickEventArgs e)
     {
@@ -236,33 +258,33 @@ public partial class AnaForm : RibbonForm
         }
     }
 
-    private void bbiAileKayit_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<AileKayitForm>(this);
+    private void bbiAileKayit_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<AileKayitForm>();
 
-    private void bbiKisiListesi_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<KisiListesiForm>(this);
+    private void bbiKisiListesi_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<KisiListesiForm>();
 
-    private void bbiCadirPlani_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<CadirPlaniForm>(this);
+    private void bbiCadirPlani_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<CadirPlaniForm>();
 
-    private void bbiBeklemeListesi_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<BeklemeListesiForm>(this);
+    private void bbiBeklemeListesi_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<BeklemeListesiForm>();
 
-    private void bbiUrunTanimlari_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<UrunTanimlariForm>(this);
+    private void bbiUrunTanimlari_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<UrunTanimlariForm>();
 
-    private void bbiStokGirisi_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<StokGirisiForm>(this);
+    private void bbiStokGirisi_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<StokGirisiForm>();
 
-    private void bbiStokDurumu_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<StokDurumuForm>(this);
+    private void bbiStokDurumu_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<StokDurumuForm>();
 
-    private void bbiDagitim_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<DagitimForm>(this);
+    private void bbiDagitim_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<DagitimForm>();
 
-    private void bbiTalepler_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<TaleplerForm>(this);
+    private void bbiTalepler_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<TaleplerForm>();
 
-    private void bbiYakinBulma_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<YakinBulmaForm>(this);
+    private void bbiYakinBulma_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<YakinBulmaForm>();
 
-    private void bbiIslemGecmisi_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<IslemGecmisiForm>(this);
+    private void bbiIslemGecmisi_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<IslemGecmisiForm>();
 
-    private void bbiGonulluler_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<GonullulerForm>(this);
+    private void bbiGonulluler_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<GonullulerForm>();
 
-    private void bbiRaporlar_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<RaporlarForm>(this);
+    private void bbiRaporlar_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<RaporlarForm>();
 
-    private void bbiAyarlar_ItemClick(object? sender, ItemClickEventArgs e) => _formAcici.EkranAc<AyarlarForm>(this);
+    private void bbiAyarlar_ItemClick(object? sender, ItemClickEventArgs e) => AltEkranAc<AyarlarForm>();
 
     private void bbiParolaDegistir_ItemClick(object? sender, ItemClickEventArgs e) =>
         _formAcici.DiyalogAc<ParolaDegistirForm>(this);
