@@ -3,6 +3,7 @@ using AfetCadirKent.Business.CadirYonetimi;
 using AfetCadirKent.Business.Ortak;
 using AfetCadirKent.Entities.Cadirlar;
 using AfetCadirKent.Entities.Enumlar;
+using AfetCadirKent.Entities.Ortak;
 using AfetCadirKent.UI.Altyapi;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -20,7 +21,10 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
 {
     private sealed record CadirdakiSatir(int Id, string KisiNo, string AdSoyad, int Yas, string Durum, string Aile, DateTime Baslangic);
 
-    private sealed record AileSecenegi(int AileId, string Metin, bool BeklemeListesinde);
+    private sealed record AileSecenegi(int AileId, string Metin, bool BeklemeListesinde)
+    {
+        public string Arama => TurkceMetin.Normallestir(Metin);
+    }
 
     private sealed record BolgeSatiri(int Id, string Kod, string Ad, string? Aciklama, int CadirSayisi, string KayitDurumu, Bolge Bolge);
 
@@ -52,6 +56,7 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
     public CadirPlaniForm(ICadirServisi cadirServisi, IBeklemeListesiServisi beklemeServisi, IOturum oturum)
     {
         InitializeComponent();
+        LookUpAramasi.IcerenleriGoster(lkAile, nameof(AileSecenegi.Arama));
         _cadirServisi = cadirServisi;
         _beklemeServisi = beklemeServisi;
         _degistirebilir = oturum.IzinVarMi(Modul.Cadir, Izin.Degistirme);

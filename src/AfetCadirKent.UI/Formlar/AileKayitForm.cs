@@ -5,6 +5,7 @@ using AfetCadirKent.Business.Ortak;
 using AfetCadirKent.Entities.Enumlar;
 using AfetCadirKent.Entities.Kayit;
 using AfetCadirKent.Entities.Kisiler;
+using AfetCadirKent.Entities.Ortak;
 using AfetCadirKent.Business.Raporlama;
 using AfetCadirKent.UI.Altyapi;
 using AfetCadirKent.UI.Raporlar;
@@ -28,6 +29,7 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
     private sealed record AileSecenegi(int Id, string AileNo, string AileAdi, int UyeSayisi)
     {
         public string Metin => $"{AileNo} – {AileAdi}";
+        public string Arama => TurkceMetin.Normallestir(Metin);
     }
 
     private sealed record UyeSatiri(int? KisiId, int? BekleyenSira, string KisiNo, string AdSoyad, DateTime DogumTarihi, int Yas,
@@ -76,6 +78,7 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
         lueAile.Properties.Columns.Add(new LookUpColumnInfo(nameof(AileSecenegi.AileAdi), "Aile adı", 200));
         lueAile.Properties.Columns.Add(new LookUpColumnInfo(nameof(AileSecenegi.UyeSayisi), "Kişi", 40));
         lueAile.Properties.ShowHeader = true;
+        LookUpAramasi.IcerenleriGoster(lueAile, nameof(AileSecenegi.Arama));
 
         cmbCinsiyet.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         foreach (var cinsiyet in Enum.GetValues<Cinsiyet>())
