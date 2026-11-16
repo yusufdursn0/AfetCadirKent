@@ -199,6 +199,8 @@ public class DagitimServisiTestleri(VeritabaniFixture fixture)
         var yeni = await fixture.KayitServisi(RolTuru.KayitGorevlisi)
             .AiledenAyirAsync(aile.Id, [aile.Uyeler[1].Id], $"{aile.AileAdi} 2", "Ayrı çadıra geçti");
 
+        // Tutanak, hakkın hesaplandığı günkü hak sahibi sayısını gösterir (ayrılan üye sayıyı değiştirmez).
+        Assert.Equal(2, Satir(await Dagitim().ListeGetirAsync(liste.Ozet.Id), aile.Id).HakSahibiKisiSayisi);
         Assert.DoesNotContain(await Dagitim().EklenebilirAilelerAsync(liste.Ozet.Id), a => a.AileId == yeni.Id);
         await Assert.ThrowsAsync<IsKuraliException>(() => Dagitim().AileEkleAsync(liste.Ozet.Id, yeni.Id, "Deneme"));
         await Dagitim().GunSonuAsync();

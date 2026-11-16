@@ -289,6 +289,9 @@ namespace AfetCadirKent.DataAccess.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
 
+                    b.Property<int>("HakSahibiSayisi")
+                        .HasColumnType("int");
+
                     b.Property<string>("IstisnaGerekcesi")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");

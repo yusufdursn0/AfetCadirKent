@@ -105,7 +105,8 @@ public class DagitimServisi(
                 AileNo = gizli ? "—" : aile.AileNo,
                 AileAdi = gizli ? Gosterim.GizliKayit : aile.AileAdi,
                 KoordinatorTakibinde = aile.YalnizRefakatsizMi(),
-                HakSahibiKisiSayisi = aile.Uyeler.Count(u => u.HakSahibiMi),
+                // Listedeki hak o günkü üye sayısıyla hesaplandı; sonradan ayrılan/eklenen üye tutanağı değiştirmez.
+                HakSahibiKisiSayisi = x.HakSahibiSayisi > 0 ? x.HakSahibiSayisi : aile.Uyeler.Count(u => u.HakSahibiMi),
                 HakMiktari = x.HakMiktari, TeslimEdilenMiktar = x.TeslimEdilenMiktar,
                 AyrilanMiktar = x.Ayirmalar.Where(a => a.Durum == AyirmaDurumu.Acik).Sum(a => a.AcikMiktar),
                 OncelikliIhtiyac = x.OncelikliIhtiyac,
@@ -169,7 +170,11 @@ public class DagitimServisi(
         };
         foreach (var aday in adaylar)
         {
-            var detay = new DagitimDetay { AileId = aday.Aile.Id, OncelikliIhtiyac = oncelikler[aday.Aile.Id].UrunIcinOncelikliMi(urun.Id) };
+            var detay = new DagitimDetay
+            {
+                AileId = aday.Aile.Id, OncelikliIhtiyac = oncelikler[aday.Aile.Id].UrunIcinOncelikliMi(urun.Id),
+                HakSahibiSayisi = aday.Aile.Uyeler.Count(u => u.HakSahibiMi),
+            };
             detay.HakAta(aday.YeniHak, aday.Devreden);
             dagitim.Detaylar.Add(detay);
         }
@@ -234,6 +239,7 @@ public class DagitimServisi(
         var detay = mevcut ?? new DagitimDetay { AileId = aileId };
         detay.Aktif = true;
         detay.HakAta(istisna ? durum.TamHak : durum.YeniHak, durum.Devreden);
+        detay.HakSahibiSayisi = durum.Aile.Uyeler.Count(u => u.HakSahibiMi);
         detay.IstisnaGerekcesi = istisna ? temizGerekce : null;
         detay.OncelikliIhtiyac = oncelikli;
         if (mevcut is null)

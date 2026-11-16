@@ -93,6 +93,12 @@ public class DagitimDetay : VarlikTemel, IFizikselSilinemez
     public static decimal Devredecek(decimal hak, decimal devreden, decimal teslimEdilen) =>
         YeniHakKullanildi(devreden, teslimEdilen) ? hak - teslimEdilen : devreden - teslimEdilen;
 
+    /// <summary>
+    /// Hak hesaplandığı andaki hak sahibi üye sayısı. Aile sonradan değişse de (ayrılma, yeni üye) tutanak o günkü sayıyı gösterir.
+    /// 0: bu alan eklenmeden önce oluşturulmuş satır.
+    /// </summary>
+    public int HakSahibiSayisi { get; set; }
+
     /// <summary>Aile bu ürün için malzemeye özel ihtiyaç sahibi mi (liste sıralamasında öne alınır).</summary>
     public bool OncelikliIhtiyac { get; set; }
 
