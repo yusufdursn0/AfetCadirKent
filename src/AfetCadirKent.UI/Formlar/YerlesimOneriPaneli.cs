@@ -47,7 +47,10 @@ public partial class YerlesimOneriPaneli : XtraUserControl
         Temizle("Yerleştirilecek aileyi seçip “Çadır öner”e basın.");
     }
 
-    /// <summary>Yerleştirme yapıldığında veya aile bekleme listesine alındığında.</summary>
+    /// <summary>
+    /// Yerleştirme yapıldığında, aile bekleme listesine alındığında ya da onay sırasında verinin başka bir görevlice
+    /// değiştirildiği anlaşıldığında; sahibi ekran listesini yeniler.
+    /// </summary>
     public event EventHandler? KayitDegisti;
 
     /// <summary>Servisleri bağlar; panel tasarımcıda oluşturulduğu için bağımlılıklar kurucu yerine burada verilir.</summary>
@@ -181,8 +184,10 @@ public partial class YerlesimOneriPaneli : XtraUserControl
             : _cadirServisi.YerlestirAsync(aileId, atamalar));
         if (!tamam)
         {
-            // Çadır bu arada dolmuş olabilir: öneriyi güncel veriyle yenile.
+            // Çadır bu arada dolmuş ya da aile başka bir görevlice yerleştirilmiş olabilir: öneriyi ve sahibi ekranı
+            // (çadır planı, bekleme listesi) güncel veriyle yenile.
             await YukleAsync(aileId, kayitId, _beklemeListesinde);
+            KayitDegisti?.Invoke(this, EventArgs.Empty);
             return;
         }
 

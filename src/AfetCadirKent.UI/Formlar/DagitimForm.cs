@@ -384,7 +384,11 @@ public partial class DagitimForm : XtraForm, IYenilenebilirEkran
         var aciklama = string.IsNullOrWhiteSpace(txtTeslimAciklama.Text) ? null : txtTeslimAciklama.Text;
         decimal kalan = 0;
         if (!await Bekleme.CalistirAsync(this, async () => kalan = await _dagitimServisi.TeslimEtAsync(detay.DetayId, miktar, kisiId, aciklama)))
+        {
+            // Satır bu arada başka bir görevlice teslim edilmiş olabilir: ekrandaki hak ve bekleyen miktar güncellenir.
+            await YenileAsync(liste.Ozet.Id, detay.DetayId);
             return;
+        }
 
         var birim = liste.Ozet.Birim.Metin();
         HataYonetimi.Bilgi(this, kalan > 0
