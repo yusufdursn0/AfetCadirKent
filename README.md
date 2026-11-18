@@ -8,7 +8,7 @@ Afet sonrası kurulan bir çadır kentte afetzedeleri, aileleri, çadırları, y
 
 ## Özellikler ve durum
 
-Geliştirme aşamalara bölünmüştür; güncel ayrıntı için [PROJECT_STATUS.md](docs/PROJECT_STATUS.md). **Ekranlar henüz yoktur** (DevExpress kurulumundan sonra, Aşama 5'ten itibaren gelecek); aşağıdaki "hazır" özellikler iş katmanında çalışır ve otomatik testlerle doğrulanır.
+Geliştirme aşamalara bölünmüştür; güncel ayrıntı için [PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Ekranlar aşama aşama eklenmektedir: ilk kurulum, giriş, Ribbon'lu ana ekran, aile/kişi kayıt, kişi listesi, çadır planı, bekleme listesi, ürün tanımları, stok girişi, stok durumu, dağıtım, talepler, yakın bulma, işlem geçmişi, gönüllüler, kiosk, raporlar, aile fişi ve ayarlar/kullanıcılar hazırdır (18 ekranın tamamı); diğer "hazır" özellikler iş katmanında çalışır ve otomatik testlerle doğrulanır, ekranları Aşama 7'de gelecektir.
 
 | Özellik | Durum |
 |---|---|
@@ -19,7 +19,15 @@ Geliştirme aşamalara bölünmüştür; güncel ayrıntı için [PROJECT_STATUS
 | Stok tahmini, kritik seviye ve SKT uyarıları | ✅ Hazır (iş katmanı) |
 | Talep ve görev takibi, ilk yönetici kurulumu ve giriş, kiosk işlemleri | ✅ Hazır (iş katmanı) |
 | Yerel yapay zeka (Ollama) ile talep sınıflandırma ve günlük özet | ✅ Hazır (iş katmanı; Ollama kurulumu gerekir) |
-| DevExpress ekranları, renkli çadır planı, aile fişi, kiosk, gönüllü/vardiya, yakın bulma, raporlar (PDF/Excel), işlem geçmişi ekranı, yedekleme | ⏳ Planlandı (Aşama 5–8) |
+| İlk kurulum, giriş, Ribbon'lu ana ekran (rol bazlı göstergeler, doluluk göstergesi, talep grafiği, stok uyarıları, yapay zeka günlük özeti) | ✅ Hazır (ekran) |
+| Aile ve kişi kayıt (mükerrer uyarısı, kamerayla fotoğraf, gerekçeler, aileden ayırma), kişi listesi ve arama (durum değiştirme, hareket geçmişi) | ✅ Hazır (ekran) |
+| Renkli çadır planı (TileControl), sistem önerisi ve görevli onayı, bekleme listesi | ✅ Hazır (ekran) |
+| Ürün tanımları, stok girişi (bağışçı kaydı dahil), stok durumu (partiler, hareketler, uyarılar, stok tahmini) | ✅ Hazır (ekran) |
+| Dağıtım (malzeme ihtiyacı olanlar önde, istisna, onay, teslim ve kısmi teslimat, gün sonu); talepler (yapay zeka önerisi ve görevli onayı, atama, takip, zorunlu sonuç) | ✅ Hazır (ekran) |
+| Yakın bulma (Türkçe karakter farkı yok sayılan arama, yaş/memleket daraltma, görüşmeye dayalı doğrulama); işlem geçmişi ekranı | ✅ Hazır (ekran) |
+| Gönüllüler (vardiya takvimi, görev ataması); tam ekran kiosk (aile girişi, talep bırakma, talep durumu, duyurular) | ✅ Hazır (ekran) |
+| Raporlar (dağıtım tutanağı, stok, nüfus, talep; PDF/Excel), aile fişi; ayarlar ve kullanıcılar (roller, gerekçe ayarları, duyurular) | ✅ Hazır (ekran) |
+| Yedek alma/geri yükleme (Ayarlar → Yedekleme), eşzamanlılık mesajları ve ekranın yenilenmesi, bağlantı kesintisinde "kaydedildi mi?" bilgisi | ✅ Hazır |
 
 ## Kullanılan teknolojiler
 
@@ -51,7 +59,7 @@ docs/                          Gereksinimler, mimari, kararlar, kurulum
 Ayrıntılı adımlar: [docs/SETUP.md](docs/SETUP.md)
 
 1. Visual Studio 2026 (".NET masaüstü geliştirme" iş yükü) ve .NET 10 SDK kurulu olmalı. SQL Server LocalDB Visual Studio ile gelir.
-2. DevExpress WinForms bileşenlerini kurun (devexpress.com/products/try – 30 günlük deneme).
+2. DevExpress WinForms **26.1** bileşenlerini kurun (devexpress.com/products/try – 30 günlük deneme). Proje paketleri kurulumun eklediği yerel NuGet kaynağından alır.
 3. Ayar dosyasını oluşturun:
    `src/AfetCadirKent.UI/appsettings.example.json` → aynı klasöre `appsettings.json` olarak kopyalayın ve gerekirse düzenleyin. Bu dosya `.gitignore` ile repoya yüklenmez.
 4. Ollama'yı kurun (ollama.com) ve modeli indirin:
@@ -63,14 +71,14 @@ Ayrıntılı adımlar: [docs/SETUP.md](docs/SETUP.md)
    dotnet tool restore
    dotnet ef database update --project src/AfetCadirKent.DataAccess
    ```
-   Bağlantı dizesi `appsettings.json` dosyasından (veya `AFETCADIRKENT_DB` ortam değişkeninden) okunur. Aşama 5'ten itibaren uygulama açılışta migration'ları kendisi uygulayacak ve veritabanı boşsa demo verisini yükleyecektir; o zaman bu adım gerekmez.
-6. Çözümü (`AfetCadirKent.slnx`) Visual Studio'da açıp `AfetCadirKent.UI` projesini başlatın. *Şu an arayüz olmadığı için uygulama yalnızca ayar dosyasını kontrol edip kapanır.*
+   Bağlantı dizesi `appsettings.json` dosyasından (veya `AFETCADIRKENT_DB` ortam değişkeninden) okunur. Bu adım isteğe bağlıdır: uygulama açılışta migration'ları kendisi uygular ve veritabanı boşsa demo verisini yükler.
+6. Çözümü (`AfetCadirKent.slnx`) Visual Studio'da açıp `AfetCadirKent.UI` projesini başlatın.
 
 ## İlk açılış
 
-> Aşama 5'te gelecek.
+Demo verisi kullanıcı içermez ve kodda hiçbir parola bulunmaz. Uygulama ilk açıldığında veritabanını hazırlar ve **"İlk yönetici hesabını oluştur"** ekranını açar; burada oluşturulan hesap Koordinatör yetkisindedir. Ardından bu hesapla giriş yapılır ve Ribbon'lu ana ekran açılır. Diğer rolleri (kayıt görevlisi, depo sorumlusu, sağlık personeli, saha görevlisi, kiosk) Koordinatör, **Ana sayfa → Ayarlar ve kullanıcılar** ekranından ekler.
 
-Demo verisi kullanıcı içermez ve kodda hiçbir parola bulunmaz. Uygulama ilk açıldığında **"İlk yönetici hesabını oluştur"** ekranı çıkar. Yönetici (Koordinatör) giriş yaptıktan sonra Ayarlar ekranından diğer rolleri (kayıt görevlisi, depo sorumlusu, sağlık personeli, saha görevlisi, kiosk) ekler.
+**Kiosk:** Kiosk rolündeki hesapla giriş yapılınca ana ekran yerine tam ekran kiosk açılır; afetzede aile numarası ve doğum yılıyla girer. Kiosk Alt+F4 ile kapanmaz; görevli **Ctrl+Shift+Q** tuşlarına basıp kiosk hesabının parolasını girerek çıkar ve giriş ekranına döner.
 
 ## Testleri çalıştırma
 

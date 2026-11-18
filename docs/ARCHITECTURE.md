@@ -76,7 +76,7 @@ Tüm tablolarda PK `Id int identity` (GerekceUrunleri hariç: bileşik PK). FK'l
 |---|---|---|---|
 | Kullanicilar (`Gorevli`) | Ad, Soyad, Telefon, KullaniciAdi, ParolaHash (BCrypt), Aktif, OlusturmaZamani, SonGirisZamani | RolId | U: KullaniciAdi |
 | Roller (`Rol`) | Tur (RolTuru), Ad, Aciklama | — | U: Tur · migration ile 6 kayıt |
-| Yetkiler (`Yetki`) | Modul, Izin (Görme/Değiştirme/Rapor) | RolId (cascade) | U: (RolId, Modul, Izin) · 73 kayıt · Id = rol·1000 + modül·10 + izin |
+| Yetkiler (`Yetki`) | Modul, Izin (Görme/Değiştirme/Rapor) | RolId (cascade) | U: (RolId, Modul, Izin) · 71 kayıt · Id = rol·1000 + modül·10 + izin |
 | Aileler (`Aile`) | AileNo (hesaplanmış, kalıcı), AileAdi, TekEbeveyn, Notlar, KayitZamani, Aktif, RowVersion | — | U: AileNo |
 | Kisiler (`Afetzede`) | KisiNo (hesaplanmış), Ad, Soyad, TcKimlikNo char(11) null, DogumTarihi date, DogumTarihiTahmini, Cinsiyet, Memleket, Yakinlik, Durum, Hamile, TekerlekliSandalye, KronikHasta, RefakatsizCocuk, SaglikNotu, Fotograf varbinary(max), AramaAdi, Aktif | AileId | U: KisiNo · U (filtreli): TcKimlikNo · İ: AramaAdi, Durum · CK: TC uzunluğu |
 | KisiHareketleri | Tur, Zaman, Aciklama | KisiId, Eski/YeniCadirId, Eski/YeniAileId, KullaniciId | İ: (KisiId, Zaman) |
@@ -136,8 +136,8 @@ ER görseli rapor için Aşama 10'da bu tablodan üretilecektir.
 | `IKullaniciServisi` ✅ | `ListeleAsync`, `RolleriListeleAsync`, `EkleAsync(bilgi, rol)`, `GuncelleAsync` (rol dahil), `ParolaSifirlaAsync`, `AktiflikDegistirAsync`, `SilAsync` (kullanılmışsa silinemez) |
 | `IKayitServisi` ✅ | `MukerrerKontrolAsync`, `AileOlusturAsync`, `AileGuncelleAsync`, `KisiEkleAsync`, `KisiGuncelleAsync`, `SaglikBilgisiGuncelleAsync`, `DurumDegistirAsync`, `AiledenAyirAsync`, `KisiPasifYapAsync`, `AilePasifYapAsync`, `KisileriListeleAsync`, `AileleriListeleAsync`, `AileGetirAsync`, `KisiHareketleriAsync`, `AileGecmisiAsync` (aile fişi verisi Aşama 7) |
 | `IGerekceServisi` ✅ | `DegerlendirAsync(aileId)` / toplu `DegerlendirAsync(aileIdler)` → `AileOncelikSonucu` (destek önceliği + gerekçeler + malzeme ihtiyaçları + ekran metinleri), `ElleDegistirAsync(kod, tür, açıklama)`, `ElleDegisikligiGeriAlAsync`, `DegisiklikGecmisiAsync` |
-| `ICadirServisi` ✅ | `BolgeleriListeleAsync`, `BolgeKaydetAsync`, `BolgeSilAsync`, `BolgeAktiflikDegistirAsync`, `CadirPlaniAsync`, `CadirEkleAsync`, `CadirGuncelleAsync`, `CadirSilAsync`, `CadirAktiflikDegistirAsync`, `OneriGetirAsync` → `YerlesimOnerisiSonucu`, `YerlestirAsync(atamalar)`, `CadirDegistirAsync` |
-| `IBeklemeListesiServisi` ✅ | `EkleAsync`, `ListeleAsync`, `CadirIcinOneriAsync`, `YerAcilanCadirlarAsync`, `OnaylaVeYerlestirAsync`, `ListedenCikarAsync` |
+| `ICadirServisi` ✅ | `BolgeleriListeleAsync`, `BolgeKaydetAsync`, `BolgeSilAsync`, `BolgeAktiflikDegistirAsync`, `CadirPlaniAsync`, `CadirEkleAsync`, `CadirGuncelleAsync`, `CadirSilAsync`, `CadirAktiflikDegistirAsync`, `OneriGetirAsync` → `YerlesimOnerisiSonucu` (yerleşecek kişilerle), `YerlesmemisAilelerAsync`, `CadirdakiKisilerAsync`, `YerlestirAsync(atamalar)` (atamada isteğe bağlı kişi seçimi `KisiIdler`), `CadirDegistirAsync` |
+| `IBeklemeListesiServisi` ✅ | `EkleAsync`, `ListeleAsync`, `CadirIcinOneriAsync`, `YerAcilanCadirlarAsync`, `OnaylaVeYerlestirAsync(kayıt, çadır)` ve `OnaylaVeYerlestirAsync(kayıt, atamalar)` (iki çadır), `ListedenCikarAsync` |
 | `IUrunServisi` ✅ | `UrunleriListeleAsync`, `UrunKaydetAsync(id?, UrunBilgisi)` (ürün ayarları dahil), `UrunSilAsync`, `UrunAktiflikDegistirAsync`, `BagiscilariListeleAsync`, `BagisciKaydetAsync`, `BagisciAktiflikDegistirAsync` |
 | `IStokServisi` ✅ | `StokGirisiAsync` (parti + giriş), `IadeAsync`, `HasarAsync`, `SayimAsync(sayılan miktar)`, `HareketPasifYapAsync`, `SktGecenleriFireyeDusAsync`, `StokDurumuAsync` → `UrunStokDurumu` (fiziksel / ayrılan / kullanılabilir / SKT geçmiş, FEFO sıralı partiler), `HareketleriListeleAsync(filtre)`, `UyarilariGetirAsync`, `TahminleriGetirAsync` → `StokTahmini` |
 | `IDagitimServisi` ✅ | `ListeleriGetirAsync`, `ListeGetirAsync` → `DagitimListesi`, `ListeOlusturAsync(urunId)`, `EklenebilirAilelerAsync`, `AileEkleAsync(gerekçe → istisna)`, `SatirCikarAsync`, `OnaylaAsync` (FEFO ayırma), `TeslimEtAsync(miktar, teslim alan)`, `TeslimIptalAsync`, `ListeIptalAsync`, `GunSonuAsync`, `OncekiGunleriKapatAsync` |
@@ -147,12 +147,16 @@ ER görseli rapor için Aşama 10'da bu tablodan üretilecektir.
 | `IDuyuruServisi` | CRUD, `AktifDuyurular(tarih)` |
 | `IKioskServisi` ✅ | `AileGirisiAsync(aileNo, dogumYili)`, `AileCikisi`, `TalepBirakAsync`, `TaleplerimAsync`, `DuyurulariGetirAsync` (K-073) |
 | `IGunlukOzetServisi` ✅ | `DurumuGetirAsync` → `GunlukDurum` (ana ekran göstergeleri), `OlusturAsync` → `GunlukOzet` (yapay zeka metni; yalnızca Koordinatör) |
-| `IAnaEkranServisi` | Özet göstergeler (`GunlukDurum` üzerine) |
-| `IRaporServisi` | Rapor veri kaynakları (dağıtım tutanağı, stok, nüfus, talep) |
-| `IYedekServisi` | `YedekAl(yol)`, `GeriYukle(yol)` |
+| `IAnaEkranServisi` ✅ | `GetirAsync` → `AnaEkranOzeti`: nüfus, boş yatak/doluluk, bekleme listesi, stok uyarıları, açık talepler; her bölüm rolün görme iznine göre dolu/boş (K-081). Sayımlar `GunlukOzetServisi` ile ortak (`DurumSayaclari`) |
+| `IUygulamaBaslatici` ✅ | `VeritabaniniHazirlaAsync` (migration + demo verisi), `ArkaPlanIsleriniCalistirAsync` (otomatik talep sınıflandırıcısı, K-080) |
+| `IYakinBulmaServisi` ✅ | `BasvuruAcAsync`, `ListeleAsync(sadeceAcik)`, `AraAsync` → `YakinAdayi` (çadır/telefon/aile yok), `EslesmeIsaretleAsync`, `EslesmeyiKaldirAsync`, `DogrulaAsync(açıklama, kişiyleGörüşüldü)`, `KapatAsync(sonuç)`, `FotografAsync` (K-087) |
+| `IGonulluServisi` ✅ | `ListeleAsync`, `KaydetAsync`, `SilAsync`, `AktiflikDegistirAsync`, `VardiyalariGetirAsync(aralık)`, `VardiyaKaydetAsync` (süre ≤ 24 sa, çakışma yok), `VardiyaSilAsync`, `AtanabilirTaleplerAsync` (K-088) |
+| `IRaporServisi` ✅ | `DagitimTutanagiAsync`, `StokRaporuAsync`, `NufusRaporuAsync`, `TalepRaporuAsync(aralık)` → `TabloRaporu`; `AileFisiAsync` → `AileFisi` (K-089) |
+| `IDuyuruServisi`, `IGerekceAyarServisi` ✅ | Duyuru listele/kaydet/pasif; gerekçe ↔ öncelikli ürün eşleşmelerini oku/kaydet (K-089) |
+| `IYedeklemeServisi` ✅ | `YedekAlAsync(yol)` (BACKUP + VERIFYONLY), `YedekBilgisiOkuAsync(yol)`, `GeriYukleAsync(yol)` (güvenlik yedeği → RESTORE … WITH REPLACE/MOVE → migration), `GecmisiGetirAsync`, `VarsayilanKlasor` (K-091) |
 | `IIslemGecmisiServisi` ✅ | `ListeleAsync(IslemGecmisiFiltresi)`; kayıtlar servislerde `IslemKaydet` / `KaydetVeGecmiseYazAsync` ile aynı transaction'da yazılır |
 
-Her değiştirici işlem: yetki kontrolü → doğrulama → işlem (transaction) → işlem geçmişi kaydı. Kurallar saf sınıflarda (`TurkceMetin`, `TcKimlik`, `MukerrerKontrol`, `GerekceDegerlendirici`, `CadirOneriMotoru`, `FefoSecici`, `HakHesaplayici`, `StokTahminMotoru`, `ParolaGuvenligi`; talep durum makinesi `Talep` entity'sinin metotlarında) tutulur ve veritabanısız test edilir.
+Her değiştirici işlem: yetki kontrolü → doğrulama → işlem (transaction) → işlem geçmişi kaydı. Kayıt her zaman `GuvenliKaydetAsync` ile bir veritabanı işleminde yapılır; RowVersion çakışması `EszamanlilikException`'a, bağlantı kopması (`BaglantiHatasi`) onaydan önceyse "kaydedilmedi", onay sırasındaysa "belirsiz" `BaglantiKesildiException`'a çevrilir (K-090). Kurallar saf sınıflarda (`TurkceMetin`, `TcKimlik`, `MukerrerKontrol`, `GerekceDegerlendirici`, `CadirOneriMotoru`, `FefoSecici`, `HakHesaplayici`, `StokTahminMotoru`, `ParolaGuvenligi`; talep durum makinesi `Talep` entity'sinin metotlarında) tutulur ve veritabanısız test edilir.
 
 ## 5. Yapay zeka (Ollama) entegrasyonu
 
@@ -184,3 +188,29 @@ TalepServisi.YapayZekaOnerisiAlAsync / YapayZekaOnerisiniOnaylaAsync
 - Uzun işlemler `async/await` + `SplashScreenManager` bekleme formu.
 - Hata: `XtraMessageBox` ile sade mesaj; ayrıntı Serilog ile `logs/`.
 - Yetki: Ribbon öğeleri ve butonlar izne göre gizlenir; Business yine kontrol eder.
+
+### UI katmanı yapısı (P7, K-081)
+
+| Klasör / sınıf | Görev |
+|---|---|
+| `Program` | Serilog, genel hata yakalayıcıları, Türkçe DevExpress metinleri, WXI teması; ayarlar → bağımlılık kayıtları (`VeriErisiminiEkle`, `IsKatmaniniEkle`) → veritabanı hazırlığı (bekleme formu) → arka plan sınıflandırıcı → `UygulamaAkisi` |
+| `Altyapi/UygulamaAyarlari` | `appsettings.json` okuma ve doğrulama (`OllamaAyarlari`, `DepoAyarlari`, `YedeklemeAyarlari`); eksikse kurulum mesajı |
+| `Altyapi/UygulamaAkisi` | İlk kurulum (kullanıcı yoksa) → giriş → ana ekran; "Oturumu kapat" girişe döner, çıkış işlem geçmişine yazılır |
+| `Altyapi/FormAcici` | Formları bağımlılıklarıyla oluşturur (`ActivatorUtilities`) |
+| `Altyapi/Bekleme` | Async işlem + bekleme katmanı (overlay) + hata gösterimi; çakışmada `IYenilenebilirEkran` olan ekranı güncel veriyle yeniler (K-092) |
+| `Altyapi/HataYonetimi` | `XtraMessageBox` ile sade mesaj; bağlantı kesintisinde "kaydedilmedi" / "sonuç belirsiz" / "okunamadı" ayrımı; beklenmeyen hata logu |
+| `Altyapi/RibbonYetkileri` | Rol bazlı menü: öğe → izin/rol kuralı; boş grup/sayfa gizlenir |
+| `Altyapi/GridYardimcisi`, `TurkceYerellestirme` | Boş grid metni; DevExpress ortak metinlerinin Türkçesi |
+| `Formlar/IlkKurulumForm` (1), `GirisForm` (2), `AnaForm` (3, `RibbonForm`), `ParolaDegistirForm` | P7 ekranları; tasarımcıda açılabilir (`InitializeComponent` + `.Designer.cs`) |
+| `Formlar/AileKayitForm` (4), `KisiListesiForm` (5) | P8 kayıt ekranları (K-082); Ribbon "Kayıt" sayfası, modsuz ve tek örnek (`FormAcici.EkranAc`) |
+| `Formlar/CadirPlaniForm` (6), `BeklemeListesiForm` (7) | P9 çadır ekranları (K-083); Ribbon "Çadır" sayfası. Plan TileControl ile; sağda "Seçili çadır" ve "Aile yerleştir" sekmeleri; "Çadır ve bölge tanımları" sekmesi |
+| `Formlar/UrunTanimlariForm` (8), `StokGirisiForm` (9), `StokDurumuForm` (10) | P10 depo ekranları (K-085); Ribbon "Depo" sayfası. Stok durumu üç sekmeli: stok ve partiler (iade/hasar/sayım), stok hareketleri (geri alma), uyarılar ve stok tahmini |
+| `Formlar/RaporlarForm` (16), `AyarlarForm` (17); `Raporlar/TabloRaporuBelgesi`, `AileFisiBelgesi` | P14 (K-089). Raporlar: XtraReports önizleme (DocumentViewer), PDF/Excel, yazdır. Ayarlar: kullanıcılar, roller ve yetkiler, gerekçe ayarları, duyurular; P15: yedekleme sekmesi (K-091) |
+| `Formlar/GonullulerForm` (14), `KioskForm` (15) | P13 ekranları (K-088). Gönüllüler: SchedulerControl ile haftalık vardiya planı. Kiosk: Kiosk hesabıyla girişte `UygulamaAkisi` ana ekran yerine açar; tam ekran, TileControl, hareketsizlikte aile çıkışı (`IMessageFilter`), görevli parolasıyla çıkış |
+| `Formlar/YakinBulmaForm` (13), `IslemGecmisiForm` (18) | P12 ekranları (K-087); yakın bulma Ribbon "Kayıt" sayfasında, işlem geçmişi "Ana sayfa"da (yalnızca Koordinatör) |
+| `Formlar/DagitimForm` (11), `TaleplerForm` (12) | P11 ekranları (K-086); dağıtım Ribbon "Depo" sayfasında, talepler "Talepler" sayfasında. Dağıtım: liste, istisna, onay, teslim/kısmi teslim, teslim iptali, gün sonu. Talepler: giriş, yapay zeka önerisi ve onayı, sınıflandırma, atama, durum, zorunlu sonuç |
+| `Formlar/YerlesimOneriPaneli` | Ekran 6 ve 7'nin ortak öneri/onay paneli (`XtraUserControl`): öneriler, iki çadırda kişi seçimi, onay, bekleme listesine alma |
+| `Formlar/IslemDiyalogu` | Açıklama isteyen işlemlerin ortak diyaloğu (isteğe bağlı seçim ve metin alanı, zorunlu/isteğe bağlı açıklama) |
+| `Altyapi/FotografIslemleri` | Kamera görüntüsünü ortadan kare kırpıp 300×300 JPEG'e çevirir (K-069) |
+
+Ana ekran kontrolleri: `RibbonControl` + `RibbonStatusBar`, `LayoutControl`, gösterge etiketleri (`LabelControl`, HTML metin), `GaugeControl` (yatak doluluğu), `ChartControl` (türe göre açık talepler), `GridControl` (stok uyarıları), `MemoEdit` (yapay zeka günlük özeti), `AlertControl` (stok uyarısı ve gün sonu bildirimi).

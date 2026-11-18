@@ -4,7 +4,7 @@
 - Windows 10/11
 - Visual Studio 2026 – ".NET masaüstü geliştirme" ve "Veri depolama ve işleme" iş yükleri (SQL Server LocalDB bununla gelir)
 - .NET 10 SDK (`dotnet --list-sdks` ile kontrol edin)
-- DevExpress WinForms (deneme veya lisanslı sürüm)
+- DevExpress WinForms **26.1.6** (deneme veya lisanslı sürüm). Kurulum, NuGet kaynağı olarak `C:\Program Files\DevExpress 26.1\Components\System\Components\Packages` klasörünü ("DevExpress 26.1 Local") ekler; proje `DevExpress.Win.Design` paketini bu kaynaktan alır. Deneme sürümünde uygulama açılırken DevExpress'in "About" bilgilendirme penceresi görünür; kapatıp devam edin.
 - Ollama (yapay zeka özellikleri için; yoksa uygulama çalışır, talepler "Sınıflandırılmamış" kalır)
 
 ## 2. LocalDB kontrolü
@@ -23,7 +23,7 @@ sqllocaldb info
 | `Ollama:Model` | Kullanılacak model adı (ör. `llama3.1:8b`, K-079) |
 | `Ollama:ZamanAsimiSaniye` | Yapay zeka cevabı için bekleme süresi (varsayılan 180; modelin ilk yüklenmesi 30–120 sn sürebilir) |
 | `Uygulama:SktUyariGunu` | Son kullanma tarihi kaç gün kala uyarı verilsin |
-| `Uygulama:YedekKlasoru` | Yedeklerin alınacağı klasör |
+| `Uygulama:YedekKlasoru` | Ayarlar → Yedekleme'de önerilen klasör (tam yol, ör. `C:\\AfetCadirKentYedek`). Boş bırakılırsa kullanıcı klasöründe "AfetCadirKent Yedekleri" kullanılır. Yedek kişisel ve sağlık bilgisi içerir: OneDrive gibi bulutla eşitlenen bir klasör seçmeyin. Klasöre SQL Server (LocalDB'de oturum açan kullanıcı) yazabilmelidir. |
 
 `appsettings.json` repoya yüklenmez (`.gitignore`).
 
@@ -54,4 +54,12 @@ dotnet test
 ```
 dotnet build AfetCadirKent.slnx
 ```
-Visual Studio'da `AfetCadirKent.UI` başlangıç projesi olarak seçilip çalıştırılır. Ekranlar Aşama 5'ten itibaren eklenecektir; şu an uygulama yalnızca ayar dosyasını kontrol edip kapanır.
+Visual Studio'da `AfetCadirKent.UI` başlangıç projesi olarak seçilip çalıştırılır (veya `dotnet run --project src/AfetCadirKent.UI`).
+
+İlk açılışta:
+1. Uygulama veritabanını kendisi hazırlar ("Veritabanı hazırlanıyor…"): migration'lar uygulanır, veritabanı boşsa demo verisi yüklenir.
+2. Hiç kullanıcı yoksa **"İlk yönetici hesabını oluştur"** ekranı açılır. Ad, soyad, kullanıcı adı ve parola girilir; bu hesap Koordinatör yetkisiyle oluşur. Kodda ve demo verisinde parola yoktur.
+3. Giriş ekranında bu kullanıcı adı ve parolayla giriş yapılır; Ribbon'lu ana ekran açılır. Göstergeler rolün yetkisine göre görünür.
+4. "Oturumu kapat" giriş ekranına döner; pencereyi kapatmak uygulamayı kapatır.
+
+Hata ve uyarıların teknik ayrıntısı `logs/` klasörüne (uygulamanın çalıştığı klasörde) yazılır.
