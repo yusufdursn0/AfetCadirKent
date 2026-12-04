@@ -213,4 +213,4 @@ TalepServisi.YapayZekaOnerisiAlAsync / YapayZekaOnerisiniOnaylaAsync
 | `Formlar/IslemDiyalogu` | Açıklama isteyen işlemlerin ortak diyaloğu (isteğe bağlı seçim ve metin alanı, zorunlu/isteğe bağlı açıklama) |
 | `Altyapi/FotografIslemleri` | Kamera görüntüsünü ortadan kare kırpıp 300×300 JPEG'e çevirir (K-069) |
 
-Ana ekran kontrolleri: `RibbonControl` + `RibbonStatusBar`, `LayoutControl`, gösterge etiketleri (`LabelControl`, HTML metin), `GaugeControl` (yatak doluluğu), `ChartControl` (türe göre açık talepler), `GridControl` (stok uyarıları), `MemoEdit` (yapay zeka günlük özeti), `AlertControl` (stok uyarısı ve gün sonu bildirimi).
+Ana ekran kontrolleri (K-095): `RibbonControl` (tek satır, sık işlemler) + `RibbonStatusBar`, Ribbon öğelerine bağlı sol menü (`AccordionControl`), `LayoutControl`, gösterge kutucukları (`TileControl`), `GaugeControl` (yatak doluluğu), `ChartControl` (stok, kritik seviyeye göre), "Şimdi yapılacaklar" listesi (`XtraScrollableControl`), `MemoEdit` (yapay zeka günlük özeti), `AlertControl` (stok uyarısı ve gün sonu bildirimi). Tüm ekranların ortak görünümü `Altyapi/Gorunum.cs`'tedir.

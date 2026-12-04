@@ -20,6 +20,8 @@ _Son güncelleme: 2026-11-10_
 | 10 | Final denetim, dokümanlar | Bekliyor (P17) |
 
 ## Sıradaki adım
+**2026-11-19:** Arayüz "Konsept 7" görünümüne geçirildi (K-095); 373 test başarılı. `docs/ekran-goruntuleri/` eski görünümü gösteriyor; P17'de rapor için yeniden çekilecek.
+
 **P17 – Aşama 10:** Final denetim (CLAUDE.md 10): Föy ve Şartname'yi REQUIREMENTS ile baştan karşılaştırma, kod denetimi, `FINAL_AUDIT.md`, rapor malzemesi (ER şeması, sınıf yapısı, OOP eşlemesi, zorluklar) ve `SUNUM_NOTLARI.md`; README'ye ekran görüntüleri. Commit kuralı: kullanıcı "commit et" diyene kadar commit yok; P11–P16 parça parça commit edilecek.
 
 ## Takvim (teslim: Aralık başı)
