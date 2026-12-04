@@ -2,7 +2,6 @@ using System.IO;
 using AfetCadirKent.Business;
 using AfetCadirKent.DataAccess;
 using AfetCadirKent.UI.Altyapi;
-using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using DevExpress.XtraSplashScreen;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,8 +26,7 @@ internal static class Program
 
         HataYonetimi.GenelYakalayicilariBagla();
         TurkceYerellestirme.Uygula();
-        WindowsFormsSettings.AllowAutoScale = DevExpress.Utils.DefaultBoolean.True;
-        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+        Gorunum.TemayiUygula();
 
         try
         {

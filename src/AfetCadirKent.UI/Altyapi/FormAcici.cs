@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 
 namespace AfetCadirKent.UI.Altyapi;
 
@@ -8,7 +8,13 @@ namespace AfetCadirKent.UI.Altyapi;
 /// </summary>
 public sealed class FormAcici(IServiceProvider servisler)
 {
-    public T Olustur<T>() where T : Form => ActivatorUtilities.CreateInstance<T>(servisler);
+    /// <summary>Formu oluşturur ve ortak görünüme getirir (<see cref="Gorunum"/>).</summary>
+    public T Olustur<T>() where T : Form
+    {
+        var form = ActivatorUtilities.CreateInstance<T>(servisler);
+        Gorunum.Uygula(form);
+        return form;
+    }
 
     /// <summary>
     /// Ekran formunu modsuz açar; aynı türden açık bir pencere varsa yenisini açmaz, onu öne getirir.
