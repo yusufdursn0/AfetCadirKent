@@ -13,28 +13,28 @@ Projenin ana kontrol listesi. Her aşamada güncellenir.
 
 | ID | Gereksinim | Kaynak | Ön. | Bağımlılık | Durum | Test |
 |---|---|---|---|---|---|---|
-| REQ-001 | C#, Visual Studio 2026, Windows Forms masaüstü uygulaması | F 2.1 | Y | — | NOT IMPLEMENTED | MT |
-| REQ-002 | Arayüzde DevExpress kontrolleri (GridControl, form kontrolleri, rapor araçları); DevExpress karşılığı olan yerde standart WinForms kontrolü yok — P7–P10: ilk kurulum, giriş, ana ekran, parola, kayıt, kişi listesi, çadır planı, bekleme listesi, ürün, stok girişi ve stok durumu formları yalnızca DevExpress kontrolleriyle; diğer ekranlar Aşama 6–7 | F 2.2, Ş DevExpress | Y | DevExpress kurulumu | PARTIALLY IMPLEMENTED | MT, DK |
+| REQ-001 | C#, Visual Studio 2026, Windows Forms masaüstü uygulaması — P17 denetimi: 5 projeli çözüm, UI `net10.0-windows` WinForms; Visual Studio 2026 ile derlenir | F 2.1 | Y | — | IMPLEMENTED | MT |
+| REQ-002 | Arayüzde DevExpress kontrolleri (GridControl, form kontrolleri, rapor araçları); DevExpress karşılığı olan yerde standart WinForms kontrolü yok — P7–P10: ilk kurulum, giriş, ana ekran, parola, kayıt, kişi listesi, çadır planı, bekleme listesi, ürün, stok girişi ve stok durumu formları yalnızca DevExpress kontrolleriyle; diğer ekranlar Aşama 6–7 — P17 denetimi (2026-12-04): 18 ekranın tamamı DevExpress; UI kodunda standart WinForms kontrolü (Button, TextBox, DataGridView …) oluşturulmuyor | F 2.2, Ş DevExpress | Y | DevExpress kurulumu | IMPLEMENTED | MT, DK |
 | REQ-003 | Veritabanı: SQL Server LocalDB (Access yok) | F 2.3 | Y | — | IMPLEMENTED | VT |
-| REQ-004 | Veri erişimi EF Core; veritabanı migration ile tek komutla kurulur, demo verisi otomatik yüklenir | F 2.3, Ş GitHub | Y | REQ-003 | PARTIALLY IMPLEMENTED | VT, KT |
-| REQ-005 | GitHub'da düzenli, küçük, anlamlı Türkçe commit geçmişi | F 2.4, F 8 | Y | — | PARTIALLY IMPLEMENTED | DK |
-| REQ-006 | README: tanıtım, kurulum/çalıştırma, teknolojiler ve sürümleri, Ollama kurulumu ve `ollama pull`, ilk yönetici oluşturma, rol ekleme adımları | F 2.4, F 6.1, Ş GitHub | Y | — | PARTIALLY IMPLEMENTED | DK |
-| REQ-007 | Gizli bilgi (bağlantı dizesi, parola, anahtar) repoda ve kodda yok; `appsettings.json` .gitignore'da, `appsettings.example.json` repoda | F 2.4, F 8 | Y | — | PARTIALLY IMPLEMENTED | DK |
+| REQ-004 | Veri erişimi EF Core; veritabanı migration ile tek komutla kurulur, demo verisi otomatik yüklenir — açılışta migration + boş veritabanına demo verisi; `dotnet ef database update` ile de kurulur | F 2.3, Ş GitHub | Y | REQ-003 | IMPLEMENTED | VT, KT |
+| REQ-005 | GitHub'da düzenli, küçük, anlamlı Türkçe commit geçmişi — 79+ commit (2026-10-16 – 2026-12-04), Türkçe ve konu başına küçük commit'ler | F 2.4, F 8 | Y | — | IMPLEMENTED | DK |
+| REQ-006 | README: tanıtım, kurulum/çalıştırma, teknolojiler ve sürümleri, Ollama kurulumu ve `ollama pull`, ilk yönetici oluşturma, rol ekleme adımları — P17: README tamamlandı (özellikler, kurulum, setup.exe, ilk açılış, roller, yapay zeka beyanı) | F 2.4, F 6.1, Ş GitHub | Y | — | IMPLEMENTED | DK |
+| REQ-007 | Gizli bilgi (bağlantı dizesi, parola, anahtar) repoda ve kodda yok; `appsettings.json` .gitignore'da, `appsettings.example.json` repoda — P17 denetimi: kodda ve repoda parola/bağlantı dizesi yok; `appsettings.json` .gitignore'da | F 2.4, F 8 | Y | — | IMPLEMENTED | DK |
 | REQ-008 | Yapay zeka entegrasyonu (yerel LLM – Ollama) — P6: Business servisi; P7: ana ekranda günlük özet; P11: Talepler ekranında sınıflandırma önerisi ve onayı (K-086) | F 2.5 | Y | M10 | IMPLEMENTED | BT, KT |
-| REQ-009 | OOP: anlamlı sınıf tasarımı, sınıflar ve nesneler | F 3 | Y | — | PARTIALLY IMPLEMENTED | DK |
-| REQ-010 | OOP: kapsülleme (property, erişim belirleyici, doğrulama) | F 3, Ş OOP | Y | — | PARTIALLY IMPLEMENTED | BT, DK |
-| REQ-011 | OOP: kalıtım ve çok biçimlilik | F 3, Ş OOP | Y | REQ-230, REQ-231 | PARTIALLY IMPLEMENTED | BT, DK |
-| REQ-012 | OOP: interface ve soyut sınıf | F 3, Ş OOP | Y | REQ-060, REQ-130, REQ-232 | PARTIALLY IMPLEMENTED | DK |
-| REQ-013 | OOP: koleksiyonlar (List, Dictionary) ve generic yapılar | F 3, Ş OOP | Y | REQ-232 | PARTIALLY IMPLEMENTED | DK |
-| REQ-014 | İstisna yönetimi (try/catch), anlaşılır mesaj, teknik ayrıntı logda | F 3, Ş M14 | Y | — | PARTIALLY IMPLEMENTED | BT, MT |
-| REQ-015 | Katmanlı yapı: UI → Business → DataAccess → Entities; UI DbContext kullanmaz | F 3, C 4.1 | Y | — | PARTIALLY IMPLEMENTED | DK |
-| REQ-016 | Veritabanı üzerinde ekle / listele / güncelle / sil | F 5 | Y | REQ-180, REQ-181 | PARTIALLY IMPLEMENTED | VT, MT |
+| REQ-009 | OOP: anlamlı sınıf tasarımı, sınıflar ve nesneler — entity, servis ve kural sınıfları (ARCHITECTURE, rapor 2.5 OOP tablosu) | F 3 | Y | — | IMPLEMENTED | DK |
+| REQ-010 | OOP: kapsülleme (property, erişim belirleyici, doğrulama) — private set'li property'ler ve entity metotlarında doğrulama (ör. `Talep`, `Parti`, `Cadir`) | F 3, Ş OOP | Y | — | IMPLEMENTED | BT, DK |
+| REQ-011 | OOP: kalıtım ve çok biçimlilik — `Kisi` → `Afetzede`/`Gorevli`/`Gonullu`; `StokHareketi` türleri; 10 `IGerekceKurali` | F 3, Ş OOP | Y | REQ-230, REQ-231 | IMPLEMENTED | BT, DK |
+| REQ-012 | OOP: interface ve soyut sınıf — `IGerekceKurali`, `IYapayZekaServisi`, `IRepository<T>`; soyut `Kisi`, `StokHareketi` | F 3, Ş OOP | Y | REQ-060, REQ-130, REQ-232 | IMPLEMENTED | DK |
+| REQ-013 | OOP: koleksiyonlar (List, Dictionary) ve generic yapılar — `List`, `Dictionary`, `HashSet`; `IRepository<T>`, `YzSonucu<T>` | F 3, Ş OOP | Y | REQ-232 | IMPLEMENTED | DK |
+| REQ-014 | İstisna yönetimi (try/catch), anlaşılır mesaj, teknik ayrıntı logda — `HataYonetimi` (iş kuralı/doğrulama/yetki/bağlantı ayrımı), genel yakalayıcılar, Serilog | F 3, Ş M14 | Y | — | IMPLEMENTED | BT, MT |
+| REQ-015 | Katmanlı yapı: UI → Business → DataAccess → Entities; UI DbContext kullanmaz — P17 denetimi: UI'da DbContext kullanımı yok | F 3, C 4.1 | Y | — | IMPLEMENTED | DK |
+| REQ-016 | Veritabanı üzerinde ekle / listele / güncelle / sil — 18 ekranda ekle/listele/güncelle/sil veya pasif yapma; rapor 3.1 mesaj kutusu çıktıları | F 5 | Y | REQ-180, REQ-181 | IMPLEMENTED | VT, MT |
 | REQ-017 | Birden fazla ilişkili tablo içeren düşünülmüş veritabanı tasarımı | F 5 | Y | REQ-190 | IMPLEMENTED | VT, DK |
-| REQ-018 | Girdi doğrulama ve anlamlı hata/uyarı mesajları | F 5, Ş M14 | Y | — | PARTIALLY IMPLEMENTED | BT, MT |
+| REQ-018 | Girdi doğrulama ve anlamlı hata/uyarı mesajları — servis ve entity doğrulamaları; ekranda "Eksik bilgi" / iş kuralı mesajları (rapor 3.1 Çıktılar) | F 5, Ş M14 | Y | — | IMPLEMENTED | BT, MT |
 | REQ-019 | Raporlama / dışa aktarma (PDF/Excel) — P14: XtraReports önizleme, PDF/Excel'e aktarma, yazdırma (K-089) | F 5, Ş M13 | Y | REQ-161 | IMPLEMENTED | MT |
-| REQ-020 | Yazılı rapor için malzeme: ER şeması, sınıf yapısı/UML, OOP eşlemesi, zorluklar ve çözümler | F 6.2 | O | — | NOT IMPLEMENTED | DK |
-| REQ-021 | Sunum notları (mimari, veritabanı, OOP, yapay zeka; olası sorular) | F 6.3 | O | — | NOT IMPLEMENTED | DK |
-| REQ-022 | Yapay zeka araçlarının (Claude Code, Ollama) kullanıldığı README ve PROJECT_DECISIONS'ta beyan edilir | F 8 | Y | — | PARTIALLY IMPLEMENTED | DK |
+| REQ-020 | Yazılı rapor için malzeme: ER şeması, sınıf yapısı/UML, OOP eşlemesi, zorluklar ve çözümler — P17: `docs/rapor/AfetCadirKent_Proje_Raporu.docx/.pdf` (ER, UML, OOP eşlemesi, zorluklar, kurulum) | F 6.2 | O | — | IMPLEMENTED | DK |
+| REQ-021 | Sunum notları (mimari, veritabanı, OOP, yapay zeka; olası sorular) — P17: `docs/SUNUM_NOTLARI.md` | F 6.3 | O | — | IMPLEMENTED | DK |
+| REQ-022 | Yapay zeka araçlarının (Claude Code, Ollama) kullanıldığı README ve PROJECT_DECISIONS'ta beyan edilir — README, PROJECT_DECISIONS ve rapor 7.2'de beyan edildi | F 8 | Y | — | IMPLEMENTED | DK |
 
 ## 2. M1 – İlk kurulum, giriş ve yetki
 
@@ -76,7 +76,7 @@ Projenin ana kontrol listesi. Her aşamada güncellenir.
 | REQ-062 | Malzemeye özel ihtiyaç ürün bazında hesaplanır | Ş M3 | Y | REQ-060 | IMPLEMENTED | BT |
 | REQ-063 | Ekranda iki ayrı alan: "Destek önceliği: … (gerekçeler)" ve "Malzeme ihtiyaçları: Mama ✔ …" — P8: aile kayıt ekranında iki ayrı alan | Ş M3 | Y | DevExpress | IMPLEMENTED | MT |
 | REQ-064 | Görevli gerekçe ekleyip çıkarabilir; açıklama zorunlu; değişiklik kaydedilir | Ş M3 | Y | REQ-170 | IMPLEMENTED | BT |
-| REQ-065 | "Acil" kelimesi hiçbir ekranda yok; etiket "Yardım önceliği"; tıbbi değerlendirme değildir | Ş M3 | Y | — | PARTIALLY IMPLEMENTED | DK, MT |
+| REQ-065 | "Acil" kelimesi hiçbir ekranda yok; etiket "Yardım önceliği"; tıbbi değerlendirme değildir — P17 denetimi: kodda "Acil" etiketi yok; yapay zeka cevabındaki "acil" temizlenir | Ş M3 | Y | — | IMPLEMENTED | DK, MT |
 | REQ-066 | Gerekçe ayarları (Ayarlar ekranı): gerekçe–ürün eşleşmeleri düzenlenebilir — P14: `IGerekceAyarServisi`, açıklama zorunlu, işlem geçmişine yazılır (K-089) | Ş Ekran 17 | O | REQ-060 | IMPLEMENTED | VT |
 
 ## 5. M4 – Çadır ve bekleme listesi
@@ -242,10 +242,10 @@ Projenin ana kontrol listesi. Her aşamada güncellenir.
 | REQ-220 | Seed: 3 bölge, 30 çadır, 20 aile (bebekli, engelli, yaşlı dahil), 10 ürün, SKT'si yaklaşmış bir parti | Ş Demo | Y | REQ-004 | IMPLEMENTED | VT |
 | REQ-221 | Seed kullanıcı içermez | Ş Demo | Y | — | IMPLEMENTED | VT |
 | REQ-222 | 7 adımlı demo senaryosu uçtan uca çalışır — P16 kabul testinde arayüzden uygulandı (TESTING.md "Kabul testi") | Ş Demo | Y | Tümü | IMPLEMENTED | KT |
-| REQ-240 | xUnit birim testleri (C 9.1 listesindeki tüm kurallar) | C 9.1 | Y | — | PARTIALLY IMPLEMENTED | BT |
+| REQ-240 | xUnit birim testleri (C 9.1 listesindeki tüm kurallar) — 373 test; C 9.1 listesindeki kuralların tamamı (TESTING.md "Kapsanan kurallar") | C 9.1 | Y | — | IMPLEMENTED | BT |
 | REQ-241 | Veritabanı testleri ayrı LocalDB test veritabanında | C 9.1 | Y | — | IMPLEMENTED | VT |
-| REQ-250 | Dokümanlar: README, SETUP, ARCHITECTURE, PROJECT_DECISIONS, TESTING, PROJECT_STATUS, SUNUM_NOTLARI, FINAL_AUDIT | C 7 | Y | — | PARTIALLY IMPLEMENTED | DK |
+| REQ-250 | Dokümanlar: README, SETUP, ARCHITECTURE, PROJECT_DECISIONS, TESTING, PROJECT_STATUS, SUNUM_NOTLARI, FINAL_AUDIT — P17: SUNUM_NOTLARI ve FINAL_AUDIT eklendi; diğerleri güncel | C 7 | Y | — | IMPLEMENTED | DK |
 
 ---
 
-**Özet:** Toplam 142 gereksinim · IMPLEMENTED 121 · PARTIALLY 18 · NOT IMPLEMENTED 3 · BLOCKED 0
+**Özet (P17 final denetimi, 2026-12-04):** Toplam 142 gereksinim · IMPLEMENTED 142 · PARTIALLY 0 · NOT IMPLEMENTED 0 · BLOCKED 0

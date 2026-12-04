@@ -1,6 +1,6 @@
 # Proje Durumu
 
-_Son güncelleme: 2026-11-10_
+_Son güncelleme: 2026-12-04_
 
 ## Aşama özeti
 
@@ -17,12 +17,10 @@ _Son güncelleme: 2026-11-10_
 | 7 | Diğer formlar | ✅ P12 (yakın bulma, işlem geçmişi), P13 (gönüllüler, kiosk) ve P14 (raporlar, aile fişi, ayarlar ve kullanıcılar) 2026-10-31'de tamamlandı; commit kullanıcı onayını bekliyor |
 | 8 | Altyapı: eşzamanlılık, yedek/geri yükleme, bağlantı kesintisi | ✅ P15 tamamlandı (2026-11-02); commit kullanıcı onayını bekliyor |
 | 9 | Kabul testi ve hata düzeltme | ✅ P16 tamamlandı (2026-11-10); commit kullanıcı onayını bekliyor |
-| 10 | Final denetim, dokümanlar | Bekliyor (P17) |
+| 10 | Final denetim, dokümanlar | ✅ P17 tamamlandı (2026-12-04): proje raporu, setup.exe, SUNUM_NOTLARI, FINAL_AUDIT (READY FOR DELIVERY) |
 
 ## Sıradaki adım
-**2026-11-19:** Arayüz "Konsept 7" görünümüne geçirildi (K-095); 373 test başarılı. `docs/ekran-goruntuleri/` eski görünümü gösteriyor; P17'de rapor için yeniden çekilecek.
-
-**P17 – Aşama 10:** Final denetim (CLAUDE.md 10): Föy ve Şartname'yi REQUIREMENTS ile baştan karşılaştırma, kod denetimi, `FINAL_AUDIT.md`, rapor malzemesi (ER şeması, sınıf yapısı, OOP eşlemesi, zorluklar) ve `SUNUM_NOTLARI.md`; README'ye ekran görüntüleri. Commit kuralı: kullanıcı "commit et" diyene kadar commit yok; P11–P16 parça parça commit edilecek.
+Geliştirme tamamlandı (`FINAL_AUDIT.md`: READY FOR DELIVERY). Kalan işler kullanıcıda: sunum ve canlı demo (`SUNUM_NOTLARI.md` hazırlık listesi), DevExpress lisans/filigran kontrolü, raporun teslimi.
 
 ## Takvim (teslim: Aralık başı)
 
@@ -139,6 +137,11 @@ Kural: oturum başına bir iş paketi (CLAUDE.md 1.2.1). Tarihler hedeftir; gere
   - Ekran 12 Talepler: durum/tür/"bana atananlar" filtreleri; talep girişi (aile, çadır, geldiği yer, açıklama, isteğe bağlı tür ve yardım önceliği; sağlıkta öncelik kapalı); yapay zeka önerisi ve onayı, elle sınıflandırma; atama/üstlenme, işleme alma, zorunlu sonuçla tamamlama ve iptal.
   - Ribbon: "Depo" sayfasına "Dağıtım" grubu, yeni "Talepler" sayfası (Dağıtım görme / Talep görme).
   - Business değişikliği yok; 323 test, tamamı başarılı; derleme 0 uyarı. Uygulama deneme veritabanıyla açılıp iki ekran uçtan uca denendi (TESTING.md). Ana akış (kayıt → çadır → ihtiyaç → stoktan teslim → takip) artık ekranlarıyla tamam.
+- **Aşama 10 / P17 (2026-11-19 – 2026-12-04):**
+  - Arayüz "Konsept 7" görünümüne geçirildi (K-095 – K-097): ortak `Gorunum` sınıfı, ana ekran (sol menü, gösterge kutucukları, doluluk göstergesi, stok grafiği, "Şimdi yapılacaklar", yapay zeka özeti), özet kutuları, durum noktaları, adım adım düğmeler, sade vardiya takvimi.
+  - Proje raporu (`docs/rapor`, 61 sayfa): hocanın şablonu + Föy başlıkları; GANT, 18 UML diyagramı (sınıf, etkinlik, use-case, sıralama, etkileşim), 2 ER diyagramı, 18 ekran, 20 mesaj kutusu çıktısı, 5 PDF çıktısı, kod örnekleri, kurulum.
+  - Kurulum: ClickOnce yayımlama profili (`ClickOnceProfile.pubxml`); `setup.exe` üretildi, bu bilgisayarda kurulup denendi.
+  - Final denetim: REQUIREMENTS 142/142, 373 test başarılı, `FINAL_AUDIT.md`, `SUNUM_NOTLARI.md`, README güncellendi.
 - **Aşama 9 / P16 (2026-11-09/10):** Kabul testi deneme veritabanıyla uçtan uca yapıldı (TESTING.md "Kabul testi"): ilk yönetici, 5 rol, 7 adımlı senaryonun tamamı, hatalı girişler, her rolle giriş, kiosk, Ollama'ya ulaşılamıyorken talep, 4 rapor (PDF/Excel), iki pencereyle eşzamanlı işlem. Bulunan 6 hata düzeltildi (K-093 hak sahibi sayısı + migration, K-094 arama, ana ekran yenileme, Türkçeleştirme, grafik ekseni, çakışmada ekran yenileme). 19 ekran görüntüsü `docs/ekran-goruntuleri/`. 373 test başarılı.
 - **Aşama 8 / P15 (2026-11-02):**
   - Bağlantı kesintisi (K-090): her kayıt bir veritabanı işleminde; bağlantı onaydan önce koparsa "kaydedilmedi", onay sırasında koparsa "sonuç belirsiz, listeyi kontrol edin", okumada koparsa "okunamadı" mesajı (`BaglantiHatasi`, `BaglantiKesildiException`, `HataYonetimi`).
@@ -178,4 +181,4 @@ Kural: oturum başına bir iş paketi (CLAUDE.md 1.2.1). Tarihler hedeftir; gere
 - 373 / 373 başarılı (bkz. `docs/TESTING.md`).
 
 ## Kalan gereksinimler
-- Toplam 142 · IMPLEMENTED 121 · PARTIALLY 18 · NOT IMPLEMENTED 3 (bkz. REQUIREMENTS.md).
+- Toplam 142 · IMPLEMENTED 142 · PARTIALLY 0 · NOT IMPLEMENTED 0 (bkz. REQUIREMENTS.md, FINAL_AUDIT.md).

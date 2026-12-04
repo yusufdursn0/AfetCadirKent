@@ -4,30 +4,23 @@ Afet sonrası kurulan bir çadır kentte afetzedeleri, aileleri, çadırları, y
 
 **Ana akış:** Aile kaydı → Uygun çadır → İhtiyaç belirleme → Stoktan teslim → Takip
 
-> Nesne Tabanlı Programlama (2. sınıf) dönem projesidir. Proje geliştirme aşamasındadır; güncel durum için [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+> Nesne Tabanlı Programlama (2. sınıf) dönem projesidir. Proje tamamlanmıştır; proje raporu [docs/rapor](docs/rapor/AfetCadirKent_Proje_Raporu.pdf) klasöründedir.
 
-## Özellikler ve durum
+## Özellikler
 
-Geliştirme aşamalara bölünmüştür; güncel ayrıntı için [PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Ekranlar aşama aşama eklenmektedir: ilk kurulum, giriş, Ribbon'lu ana ekran, aile/kişi kayıt, kişi listesi, çadır planı, bekleme listesi, ürün tanımları, stok girişi, stok durumu, dağıtım, talepler, yakın bulma, işlem geçmişi, gönüllüler, kiosk, raporlar, aile fişi ve ayarlar/kullanıcılar hazırdır (18 ekranın tamamı); diğer "hazır" özellikler iş katmanında çalışır ve otomatik testlerle doğrulanır, ekranları Aşama 7'de gelecektir.
-
-| Özellik | Durum |
+| Modül | Özellikler |
 |---|---|
-| Aile ve kişi kaydı, mükerrer kayıt kontrolü (Türkçe karakter farkları yok sayılır), aileden ayırma, hastane durumu | ✅ Hazır (iş katmanı) |
-| Gerekçeli öncelik: ailenin **destek önceliği** ve **malzemeye özel ihtiyaçları** ayrı ayrı | ✅ Hazır (iş katmanı) |
-| Çadır önerisi, kapasite kontrolü, bekleme listesi, çadır planı verisi | ✅ Hazır (iş katmanı) |
-| Parti ve son kullanma tarihli depo (en yakın SKT önce), dağıtıma ayırma, kısmi teslimat, gün sonu | ✅ Hazır (iş katmanı) |
-| Stok tahmini, kritik seviye ve SKT uyarıları | ✅ Hazır (iş katmanı) |
-| Talep ve görev takibi, ilk yönetici kurulumu ve giriş, kiosk işlemleri | ✅ Hazır (iş katmanı) |
-| Yerel yapay zeka (Ollama) ile talep sınıflandırma ve günlük özet | ✅ Hazır (iş katmanı; Ollama kurulumu gerekir) |
-| İlk kurulum, giriş, Ribbon'lu ana ekran (rol bazlı göstergeler, doluluk göstergesi, talep grafiği, stok uyarıları, yapay zeka günlük özeti) | ✅ Hazır (ekran) |
-| Aile ve kişi kayıt (mükerrer uyarısı, kamerayla fotoğraf, gerekçeler, aileden ayırma), kişi listesi ve arama (durum değiştirme, hareket geçmişi) | ✅ Hazır (ekran) |
-| Renkli çadır planı (TileControl), sistem önerisi ve görevli onayı, bekleme listesi | ✅ Hazır (ekran) |
-| Ürün tanımları, stok girişi (bağışçı kaydı dahil), stok durumu (partiler, hareketler, uyarılar, stok tahmini) | ✅ Hazır (ekran) |
-| Dağıtım (malzeme ihtiyacı olanlar önde, istisna, onay, teslim ve kısmi teslimat, gün sonu); talepler (yapay zeka önerisi ve görevli onayı, atama, takip, zorunlu sonuç) | ✅ Hazır (ekran) |
-| Yakın bulma (Türkçe karakter farkı yok sayılan arama, yaş/memleket daraltma, görüşmeye dayalı doğrulama); işlem geçmişi ekranı | ✅ Hazır (ekran) |
-| Gönüllüler (vardiya takvimi, görev ataması); tam ekran kiosk (aile girişi, talep bırakma, talep durumu, duyurular) | ✅ Hazır (ekran) |
-| Raporlar (dağıtım tutanağı, stok, nüfus, talep; PDF/Excel), aile fişi; ayarlar ve kullanıcılar (roller, gerekçe ayarları, duyurular) | ✅ Hazır (ekran) |
-| Yedek alma/geri yükleme (Ayarlar → Yedekleme), eşzamanlılık mesajları ve ekranın yenilenmesi, bağlantı kesintisinde "kaydedildi mi?" bilgisi | ✅ Hazır |
+| İlk kurulum ve giriş | İlk açılışta yönetici hesabı oluşturma, BCrypt ile saklanan parolalar, 6 rol ve görme / değiştirme / rapor alma izinleri |
+| Kayıt | Aile ve kişi kaydı, mükerrer kayıt kontrolü (Türkçe karakter farkları yok sayılır), kamerayla fotoğraf, aileden ayırma, hastane durumu, aile fişi |
+| Gerekçeli öncelik | Ailenin **destek önceliği** ve **malzemeye özel ihtiyaçları** ayrı ayrı; görevli açıklamayla gerekçe ekleyip çıkarabilir |
+| Çadır | Renkli, tıklanabilir çadır planı (TileControl), sistem önerisi ve görevli onayı, kapasite kontrolü, bekleme listesi |
+| Depo | Parti ve son kullanma tarihli stok (en yakın SKT önce), bağışçılar, iade / hasar / sayım, stok tahmini, kritik seviye ve SKT uyarıları |
+| Dağıtım | Malzeme ihtiyacı olan aileler önde, gerekçeli istisna, onayda stok ayırma, teslim ve kısmi teslimat, gün sonu |
+| Talepler | Yapay zeka önerisi ve görevli onayı, otomatik yönlendirme, atama, takip, sonuç yazılmadan kapatılamaz |
+| Yapay zeka (Ollama) | Talep sınıflandırma (JSON), Koordinatör için günlük özet; sağlık taleplerine öncelik verilmez; Ollama kapalıyken program çalışmaya devam eder |
+| Diğer | Yakın bulma, gönüllüler ve vardiya takvimi, tam ekran kiosk ve duyurular, raporlar (PDF/Excel), işlem geçmişi, yedek alma / geri yükleme, eşzamanlılık ve bağlantı kesintisi mesajları |
+
+Uygulamada 18 ekran vardır; ana ekranda sol menü, gösterge kutucukları, yatak doluluğu göstergesi, stok grafiği, "Şimdi yapılacaklar" listesi ve yapay zeka özeti bulunur. Ekran görüntüleri: [docs/rapor-gorselleri/ekranlar](docs/rapor-gorselleri/ekranlar).
 
 ## Kullanılan teknolojiler
 
@@ -41,7 +34,8 @@ Geliştirme aşamalara bölünmüştür; güncel ayrıntı için [PROJECT_STATUS
 | Yapay zeka | Ollama (yerel model, `HttpClient` ile `http://localhost:11434`) |
 | Parola güvenliği | BCrypt.Net-Next |
 | Loglama | Serilog (dosya) |
-| Test | xUnit |
+| Test | xUnit (373 test) |
+| Kurulum | ClickOnce (Visual Studio "Yayımla") |
 
 ## Proje yapısı
 
@@ -74,9 +68,17 @@ Ayrıntılı adımlar: [docs/SETUP.md](docs/SETUP.md)
    Bağlantı dizesi `appsettings.json` dosyasından (veya `AFETCADIRKENT_DB` ortam değişkeninden) okunur. Bu adım isteğe bağlıdır: uygulama açılışta migration'ları kendisi uygular ve veritabanı boşsa demo verisini yükler.
 6. Çözümü (`AfetCadirKent.slnx`) Visual Studio'da açıp `AfetCadirKent.UI` projesini başlatın.
 
+## Kurulum dosyası (setup.exe)
+
+Kurulum dosyası Visual Studio'da `AfetCadirKent.UI` projesine sağ tıklanıp **Yayımla** seçilerek ve `ClickOnceProfile` profiliyle üretilir; komut satırından:
+```
+msbuild src/AfetCadirKent.UI /t:Publish /p:PublishProfile=ClickOnceProfile /p:Configuration=Release
+```
+Çıktı `src/AfetCadirKent.UI/bin/Release/net10.0-windows/app.publish/` klasöründedir (`setup.exe`). Profil, yerel `appsettings.json` dosyasını kuruluma ekler. Kurulan bilgisayarda .NET 10 masaüstü çalışma zamanı ve SQL Server LocalDB, yapay zeka için Ollama gerekir. Kurulum imzasız olduğu için Windows "yayımcı doğrulanamıyor" uyarısı gösterir.
+
 ## İlk açılış
 
-Demo verisi kullanıcı içermez ve kodda hiçbir parola bulunmaz. Uygulama ilk açıldığında veritabanını hazırlar ve **"İlk yönetici hesabını oluştur"** ekranını açar; burada oluşturulan hesap Koordinatör yetkisindedir. Ardından bu hesapla giriş yapılır ve Ribbon'lu ana ekran açılır. Diğer rolleri (kayıt görevlisi, depo sorumlusu, sağlık personeli, saha görevlisi, kiosk) Koordinatör, **Ana sayfa → Ayarlar ve kullanıcılar** ekranından ekler.
+Demo verisi kullanıcı içermez ve kodda hiçbir parola bulunmaz. Uygulama ilk açıldığında veritabanını hazırlar ve **"İlk yönetici hesabını oluştur"** ekranını açar; burada oluşturulan hesap Koordinatör yetkisindedir. Ardından bu hesapla giriş yapılır ve ana ekran açılır. Diğer rolleri (kayıt görevlisi, depo sorumlusu, sağlık personeli, saha görevlisi, kiosk) Koordinatör, sol menüdeki **Yönetim → Ayarlar ve kullanıcılar** ekranından ekler.
 
 **Kiosk:** Kiosk rolündeki hesapla giriş yapılınca ana ekran yerine tam ekran kiosk açılır; afetzede aile numarası ve doğum yılıyla girer. Kiosk Alt+F4 ile kapanmaz; görevli **Ctrl+Shift+Q** tuşlarına basıp kiosk hesabının parolasını girerek çıkar ve giriş ekranına döner.
 
@@ -94,4 +96,4 @@ Testler ayrı bir LocalDB test veritabanı (`AfetCadirKent_Test`) kullanır ve h
 
 ## Dokümanlar
 
-[Gereksinimler](docs/REQUIREMENTS.md) · [Mimari](docs/ARCHITECTURE.md) · [Kararlar](docs/PROJECT_DECISIONS.md) · [Durum](docs/PROJECT_STATUS.md) · [Kurulum](docs/SETUP.md) · [Test](docs/TESTING.md)
+[Gereksinimler](docs/REQUIREMENTS.md) · [Mimari](docs/ARCHITECTURE.md) · [Kararlar](docs/PROJECT_DECISIONS.md) · [Durum](docs/PROJECT_STATUS.md) · [Kurulum](docs/SETUP.md) · [Test](docs/TESTING.md) · [Sunum notları](docs/SUNUM_NOTLARI.md) · [Final denetim](docs/FINAL_AUDIT.md) · [Proje raporu](docs/rapor/AfetCadirKent_Proje_Raporu.pdf)

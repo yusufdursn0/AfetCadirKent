@@ -68,6 +68,7 @@ En düşük kapsamlı dosyalar ve nedeni:
 | 2026-10-31 (Aşama 7 / P13: gönüllü ve vardiya kuralları, parola doğrulama, servis kayıtları) | 350 | 350 | 0 |
 | 2026-10-31 (Aşama 7 / P14: duyurular, gerekçe ayarları, raporlar ve rapor izinleri, aile fişi) | 361 | 361 | 0 |
 | 2026-11-02 (Aşama 8 / P15: bağlantı kesintisi, çadır çakışması, yedek alma ve geri yükleme) | 373 | 373 | 0 |
+| 2026-12-04 (Aşama 10 / P17: yeni arayüz sonrası final denetim) | 373 | 373 | 0 |
 | 2026-11-10 (Aşama 9 / P16: kabul testi düzeltmeleri; tutanakta hak sahibi sayısı) | 373 | 373 | 0 |
 
 ## Kapsanan kurallar (C 9.1 listesine göre)
