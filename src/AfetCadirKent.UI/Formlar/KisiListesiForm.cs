@@ -82,6 +82,11 @@ public partial class KisiListesiForm : XtraForm, IYenilenebilirEkran
             k.Cinsiyet.Metin(), k.Aile is null ? "" : $"{k.Aile.AileNo} – {k.Aile.AileAdi}", k.Durum.Metin(), k.Memleket,
             k.TcKimlikNo, k.KayitZamani, k.Aktif ? "Aktif" : "Pasif")).ToList();
         viewKisiler.BestFitColumns();
+        Gorunum.Ozet(this,
+            ("Listelenen kişi", $"{kisiler.Count}", "filtreye uyan", null),
+            ("Burada", $"{kisiler.Count(k => k.Aktif && k.Durum == KisiDurumu.Burada)}", "çadır kentte", null),
+            ("Hastanede", $"{kisiler.Count(k => k.Aktif && k.Durum == KisiDurumu.Hastanede)}", "yeri ve hakları korunuyor", null),
+            ("Ayrıldı / nakil", $"{kisiler.Count(k => k.Durum is KisiDurumu.Ayrildi or KisiDurumu.Nakil)}", "geçmişi korunuyor", null));
 
         if (secilecekKisiId is { } id)
         {
@@ -144,7 +149,7 @@ public partial class KisiListesiForm : XtraForm, IYenilenebilirEkran
         if (kisi.Aile is { } aile)
             metin.Append($"Aile: {aile.AileNo} – {aile.AileAdi}<br>");
         metin.Append($"Doğum: {kisi.DogumTarihi:dd.MM.yyyy}{(kisi.DogumTarihiTahmini ? " (tahmini)" : "")} · {kisi.Yas(bugun)} yaş<br>");
-        metin.Append($"Durum: <b>{kisi.Durum.Metin()}</b>{(kisi.Aktif ? "" : " · <color=red>Pasif kayıt</color>")}<br>");
+        metin.Append($"Durum: <b>{kisi.Durum.Metin()}</b>{(kisi.Aktif ? "" : " · <color=gray>Pasif kayıt</color>")}<br>");
         var ozel = OzelDurumlar(kisi);
         if (ozel.Length > 0)
             metin.Append($"Özel durum: {ozel}<br>");

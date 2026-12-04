@@ -271,6 +271,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciRaporNot
             // 
             this.lciRaporNot.Control = this.lblRaporNot;
+            this.lciRaporNot.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciRaporNot.Location = new System.Drawing.Point(0, 238);
             this.lciRaporNot.MinSize = new System.Drawing.Size(80, 60);
             this.lciRaporNot.Name = "lciRaporNot";

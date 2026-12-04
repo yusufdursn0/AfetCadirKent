@@ -66,12 +66,12 @@ public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
         viewKullanicilar.RowStyle += (_, e) =>
         {
             if (viewKullanicilar.GetRow(e.RowHandle) is KullaniciSatiri { Aktif: false })
-                e.Appearance.ForeColor = Color.Gray;
+                e.Appearance.ForeColor = Gorunum.Soluk;
         };
         viewDuyurular.RowStyle += (_, e) =>
         {
             if (viewDuyurular.GetRow(e.RowHandle) is DuyuruOzeti d && d.YayinDurumu != "Yayında")
-                e.Appearance.ForeColor = Color.Gray;
+                e.Appearance.ForeColor = Gorunum.Soluk;
         };
 
         YeniKullaniciDurumu();
@@ -82,6 +82,23 @@ public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
     {
         base.OnShown(e);
         await EkraniYenileAsync();
+    }
+
+    // Başlık altındaki özet kutuları için son yüklenen listeler
+    private IReadOnlyList<KullaniciOzeti> _ozetKullanicilar = [];
+    private IReadOnlyList<DuyuruOzeti> _ozetDuyurular = [];
+    private IReadOnlyList<YedekKaydi> _ozetYedekler = [];
+    private int _ozetGerekce;
+
+    private void AyarOzeti()
+    {
+        var aktif = _ozetKullanicilar.Where(k => k.Aktif).ToList();
+        var yedek = _ozetYedekler.Where(y => y.Islem == "Yedek alma").MaxBy(y => y.Zaman);
+        Gorunum.Ozet(this,
+            ("Aktif kullanıcı", $"{aktif.Count}", $"{aktif.Select(k => k.Rol).Distinct().Count()} farklı rol", null),
+            ("Gerekçe", $"{_ozetGerekce}", "destek önceliği kuralı", null),
+            ("Yayındaki duyuru", $"{_ozetDuyurular.Count(d => d.YayinDurumu == "Yayında")}", "kioskta görünür", null),
+            ("Son yedek", yedek is null ? "—" : $"{yedek.Zaman:dd.MM.yyyy}", yedek is null ? "henüz yedek alınmadı" : $"{yedek.Zaman:HH:mm} · {yedek.KullaniciAdi}", null));
     }
 
     public async Task EkraniYenileAsync()
@@ -138,6 +155,8 @@ public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
         viewKullanicilar.FocusedRowHandle = satir >= 0 ? satir : DevExpress.XtraGrid.GridControl.InvalidRowHandle;
         _yukleniyor = false;
         grpKullanicilar.Text = $"Kullanıcılar – {liste.Count(k => k.Aktif)} aktif";
+        _ozetKullanicilar = liste;
+        AyarOzeti();
         KullaniciSeciminiGoster();
     }
 
@@ -283,6 +302,8 @@ public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
 
         secilecek ??= SeciliGerekce?.Kod;
         _urunler = urunler;
+        _ozetGerekce = gerekceler.Count;
+        AyarOzeti();
         var adlar = urunler.ToDictionary(u => u.Id, u => u.Ad);
         _yukleniyor = true;
         gridGerekceler.DataSource = gerekceler.Select(g => new GerekceSatiri(g.Kod, g.Ad, g.DestekOnceligi.Metin(), g.YerlesimEtkisi.Metin(),
@@ -354,6 +375,8 @@ public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
         viewDuyurular.FocusedRowHandle = satir >= 0 ? satir : DevExpress.XtraGrid.GridControl.InvalidRowHandle;
         _yukleniyor = false;
         grpDuyurular.Text = $"Duyurular – {liste.Count(d => d.YayinDurumu == "Yayında")} yayında (kioskta görünür)";
+        _ozetDuyurular = liste;
+        AyarOzeti();
         DuyuruSeciminiGoster();
     }
 
@@ -448,7 +471,11 @@ public partial class AyarlarForm : XtraForm, IYenilenebilirEkran
     {
         IReadOnlyList<YedekKaydi> gecmis = [];
         if (await Bekleme.CalistirAsync(gridYedekler, async () => gecmis = await _yedeklemeServisi.GecmisiGetirAsync()))
+        {
             gridYedekler.DataSource = gecmis;
+            _ozetYedekler = gecmis;
+            AyarOzeti();
+        }
     }
 
     private async void btnYedekAl_Click(object? sender, EventArgs e)

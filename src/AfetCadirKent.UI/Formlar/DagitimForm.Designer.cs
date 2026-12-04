@@ -357,7 +357,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblListeNot.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblListeNot.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblListeNot.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblListeNot.Text = "Taslak listeye aile eklenip çıkarılabilir. Onaydan sonra teslim yapılır. Gün sonunda teslim edilmeyen ayırmalar kaldırılır, kalan hak ertesi günün listesine bekleyen hak olarak gelir.";
+            this.lblListeNot.Text = "Gün sonunda teslim edilmeyen ayırma kaldırılır; kalan hak ertesi güne bekleyen hak olarak geçer.";
             this.lblListeNot.Size = new System.Drawing.Size(472, 50);
             this.lblListeNot.StyleController = this.layoutControl;
             this.lblListeNot.TabIndex = 8;
@@ -792,6 +792,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciListeNot
             // 
             this.lciListeNot.Control = this.lblListeNot;
+            this.lciListeNot.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciListeNot.Location = new System.Drawing.Point(0, 641);
             this.lciListeNot.MaxSize = new System.Drawing.Size(0, 54);
             this.lciListeNot.MinSize = new System.Drawing.Size(100, 54);

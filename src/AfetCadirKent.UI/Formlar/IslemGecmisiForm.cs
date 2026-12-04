@@ -36,6 +36,9 @@ public partial class IslemGecmisiForm : XtraForm
         dteBitis.Properties.NullText = "(bugün)";
         dteBaslangic.Properties.NullText = "(en baştan)";
         FiltreyiSifirla();
+        // İki satırlık filtrede kutular alt alta yapışmasın
+        foreach (var oge in new[] { lciBaslangic, lciBitis, lciVarlik, lciTur, lciKullanici, lciMetin, lciListele, lciTemizle })
+            oge.Spacing = new DevExpress.XtraLayout.Utils.Padding(0, 0, 3, 3);
 
         GridYardimcisi.BosMetinGoster(viewKayitlar, "Bu filtreye uyan işlem kaydı yok.");
         // Enter tuşu filtre alanlarında listeyi yeniler.
@@ -79,6 +82,12 @@ public partial class IslemGecmisiForm : XtraForm
         grpKayitlar.Text = kayitlar.Count >= EnFazlaKayit
             ? $"İşlem geçmişi – ilk {EnFazlaKayit} kayıt gösteriliyor; daha eskisi için filtreyi daraltın"
             : $"İşlem geçmişi – {kayitlar.Count} kayıt";
+        var son = kayitlar.MaxBy(k => k.Zaman);
+        Gorunum.Ozet(this,
+            ("İşlem", $"{kayitlar.Count}", "seçili tarih aralığında", null),
+            ("Kullanıcı", $"{kayitlar.Select(k => k.KullaniciAdi).Distinct().Count()}", "işlem yapan", null),
+            ("İptal", $"{kayitlar.Count(k => k.IslemTuru == IslemTuru.Iptal)}", "iptal edilen kayıt", null),
+            ("Son işlem", son is null ? "—" : $"{son.Zaman:HH:mm}", son is null ? "kayıt yok" : $"{son.Zaman:dd.MM.yyyy} · {son.KullaniciAdi}", null));
     }
 
     private async void btnListele_Click(object? sender, EventArgs e) => await ListeleAsync();

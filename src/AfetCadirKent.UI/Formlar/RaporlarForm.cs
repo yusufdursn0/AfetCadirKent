@@ -75,6 +75,7 @@ public partial class RaporlarForm : XtraForm
         foreach (var l in listeler)
             cmbDagitim.Properties.Items.Add(new ImageComboBoxItem($"{l.Tarih:dd.MM.yyyy} · {l.UrunAdi} · {l.Durum.Metin()} (no {l.Id})", (object)l.Id));
         cmbDagitim.EditValue = listeler.Count > 0 ? listeler[0].Id : null;
+        RaporOzeti();
     }
 
     private void rdgRapor_SelectedIndexChanged(object? sender, EventArgs e) => SecenekleriGoster();
@@ -84,15 +85,6 @@ public partial class RaporlarForm : XtraForm
         var tur = SeciliRapor;
         lciDagitim.Visibility = tur == RaporTuru.DagitimTutanagi ? LayoutVisibility.Always : LayoutVisibility.Never;
         lciBaslangic.Visibility = lciBitis.Visibility = tur == RaporTuru.Talep ? LayoutVisibility.Always : LayoutVisibility.Never;
-        lblRaporNot.Text = tur switch
-        {
-            RaporTuru.DagitimTutanagi => "Seçilen listedeki aileler, hak, teslim edilen ve bekleyen miktar, teslim alan ve teslim eden; " +
-                                         "altta teslim eden ve onaylayan için imza alanları.",
-            RaporTuru.Stok => "Ürün bazında depodaki, dağıtıma ayrılan, kullanılabilir ve SKT'si geçmiş miktar; kritik seviye ve en yakın SKT.",
-            RaporTuru.Nufus => "Kişi durumu, yaş grubu, cinsiyet, ailelerin destek önceliği ve bölgelere göre dağılım; yatak doluluğu.",
-            RaporTuru.Talep => "Seçilen tarihlerde açılan talepler; türe ve duruma göre sayılar, ortalama tamamlanma süresi.",
-            _ => "Bu rolde rapor alma izni yok.",
-        };
         btnOlustur.Enabled = tur is not null;
         // Rapor türü değişince eski önizleme kaldırılır; yanlış raporun dışa aktarılması önlenir.
         OnizlemeyiTemizle();
@@ -107,7 +99,19 @@ public partial class RaporlarForm : XtraForm
         DisaAktarmaDugmeleri();
     }
 
-    private void DisaAktarmaDugmeleri() => btnPdf.Enabled = btnExcel.Enabled = btnYazdir.Enabled = _belge is not null;
+    private void DisaAktarmaDugmeleri()
+    {
+        btnPdf.Enabled = btnExcel.Enabled = btnYazdir.Enabled = _belge is not null;
+        RaporOzeti();
+    }
+
+    /// <summary>Başlık altındaki kutular: alınabilen rapor sayısı, önizlemenin sayfa sayısı, tutanağı alınabilen liste sayısı.</summary>
+    private void RaporOzeti() =>
+        Gorunum.Ozet(this,
+            ("Alınabilen rapor", $"{rdgRapor.Properties.Items.Count}", "yetkinize göre", null),
+            ("Önizleme", _belge is null ? "—" : $"{_belge.Pages.Count}",
+             _belge is null ? "“Raporu oluştur”a basın" : "sayfa · kaydedilebilir, yazdırılabilir", null),
+            ("Dağıtım listesi", $"{cmbDagitim.Properties.Items.Count}", "tutanağı alınabilir", null));
 
     private async void btnOlustur_Click(object? sender, EventArgs e)
     {

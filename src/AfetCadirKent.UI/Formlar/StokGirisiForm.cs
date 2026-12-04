@@ -95,6 +95,12 @@ public partial class StokGirisiForm : XtraForm, IYenilenebilirEkran
             g.SonKullanmaTarihi?.ToDateTime(TimeOnly.MinValue), g.Aciklama, g.KullaniciAdi)).ToList();
         viewGirisler.BestFitColumns();
         grpGirisler.Text = $"Son {SonGunSayisi} günün stok girişleri – {girisler.Count}";
+        var son = girisler.MaxBy(g => g.Zaman);
+        Gorunum.Ozet(this,
+            ("Bugünkü giriş", $"{girisler.Count(g => g.Zaman.Date == DateTime.Today)}", "parti", null),
+            ($"Son {SonGunSayisi} gün", $"{girisler.Count}", "parti girişi", null),
+            ("Bağışçı", $"{bagiscilar.Count(b => b.Aktif)}", "aktif bağışçı", null),
+            ("Son giriş", son is null ? "—" : $"{son.Zaman:HH:mm}", son is null ? "kayıt yok" : $"{son.Zaman:dd.MM.yyyy} · {son.UrunAdi}", null));
     }
 
     private void cmbUrun_EditValueChanged(object? sender, EventArgs e)

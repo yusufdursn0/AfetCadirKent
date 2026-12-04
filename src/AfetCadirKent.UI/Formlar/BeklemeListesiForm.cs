@@ -71,6 +71,11 @@ public partial class BeklemeListesiForm : XtraForm, IYenilenebilirEkran
             y.OnerilenAile.KayitId, $"{y.OnerilenAile.AileNo} – {y.OnerilenAile.AileAdi}", y.OnerilenAile.KisiSayisi,
             y.OnerilenAile.DestekOnceligi.Metin(), y.OnerilenAile.EklenmeZamani)).ToList();
         viewBekleyenler.BestFitColumns();
+        Gorunum.Ozet(this,
+            ("Yer bekleyen aile", $"{bekleyenler.Count}", $"{bekleyenler.Sum(b => b.KisiSayisi)} kişi", null),
+            ("Destek önceliği yüksek", $"{bekleyenler.Count(b => b.DestekOnceligi == DestekOnceligi.Yuksek)}", "önce bunlar önerilir", null),
+            ("En uzun bekleme", bekleyenler.Count == 0 ? "—" : KisaSure(simdi - bekleyenler.Min(b => b.EklenmeZamani)), "listeye eklendiğinden beri", null),
+            ("Yeri açılan çadır", $"{yerAcilanlar.Count}", yerAcilanlar.Count > 0 ? "öneri hazır, onay bekliyor" : "şu an yok", null));
 
         if (seciliKayit is { } kayitId)
         {
@@ -103,6 +108,10 @@ public partial class BeklemeListesiForm : XtraForm, IYenilenebilirEkran
     }
 
     private void viewYerAcilan_FocusedRowChanged(object? sender, FocusedRowChangedEventArgs e) => DugmeleriGuncelle();
+
+    /// <summary>Özet kutusu için tek birimli süre: "10 gün", "5 saat".</summary>
+    private static string KisaSure(TimeSpan sure) =>
+        sure.TotalDays >= 1 ? $"{(int)sure.TotalDays} gün" : sure.TotalHours >= 1 ? $"{(int)sure.TotalHours} saat" : $"{Math.Max(0, (int)sure.TotalMinutes)} dk";
 
     private async void btnYenile_Click(object? sender, EventArgs e) => await YenileAsync();
 

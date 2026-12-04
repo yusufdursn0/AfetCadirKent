@@ -79,9 +79,13 @@ public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
             if (viewTalepler.GetRow(e.RowHandle) is not TalepSatiri t)
                 return;
             if (!t.Acik)
-                e.Appearance.ForeColor = Color.Gray;
-            else if (t.Siniflandirilmamis)
-                e.Appearance.ForeColor = Color.DarkOrange;
+                e.Appearance.ForeColor = Gorunum.Soluk;
+        };
+        // Sınıflandırılmamış talepte yalnızca tür hücresi turuncu (satırın tamamı değil)
+        viewTalepler.RowCellStyle += (_, e) =>
+        {
+            if (e.Column == colTur && viewTalepler.GetRow(e.RowHandle) is TalepSatiri { Acik: true, Siniflandirilmamis: true })
+                e.Appearance.ForeColor = Gorunum.Turuncu;
         };
 
         lciAile.Visibility = oturum.IzinVarMi(Modul.Kayit, Izin.Gorme) ? LayoutVisibility.Always : LayoutVisibility.Never;
@@ -94,7 +98,58 @@ public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
                 oge.Visibility = LayoutVisibility.Never;
         }
 
+        // Alt alta duran kutular birbirine yapışmasın
+        foreach (var oge in new[] { lciAile, lciCadir, lciKaynak, lciAciklama, lciYeniTur, lciYeniOncelik, lciTur, lciOncelik, lciGorevli, lciSonuc })
+            oge.Spacing = new DevExpress.XtraLayout.Utils.Padding(0, 0, 3, 3);
+
         DetayiGoster();
+    }
+
+    /// <summary>
+    /// Seçili talepte yalnızca talebin şu anki adımında yapılabilecek işlemler görünür (soluk düğme kalabalığı olmasın).
+    /// Hangi düğmenin çalışacağı (Enabled) ve iş kuralları değişmez; yalnızca o adımla ilgisi olmayan bölümler gizlenir.
+    /// </summary>
+    private void AdimlariGoster(TalepOzeti? t)
+    {
+        if (!_degistirebilir)
+            return;
+        var siniflandirma = t is { AcikMi: true } && t.Durum != TalepDurumu.Islemde;
+        var atama = t is { AcikMi: true, Tur: not null } && t.Durum is TalepDurumu.Yeni or TalepDurumu.Atandi;
+        layoutControl.BeginUpdate();
+        try
+        {
+            // Yapay zeka düğmeleri yalnızca türü henüz belirlenmemiş talepte işe yarar
+            Goster(siniflandirma && t!.Tur is null, lciYzOneri);
+            Goster(siniflandirma && btnYzOnayla.Enabled, lciYzOnayla);
+            Goster(siniflandirma, lciTur, lciOncelik, lciSiniflandir, bosSiniflandir);
+            Goster(atama, lciGorevli, lciAta);
+            Goster(t?.Durum == TalepDurumu.Atandi, lciIslemeAl);
+            Goster(t?.Durum == TalepDurumu.Islemde, lciTamamla);
+            Goster(t is { AcikMi: true }, lciSonuc, lciIptal);
+        }
+        finally
+        {
+            layoutControl.EndUpdate();
+        }
+
+        static void Goster(bool gorunur, params DevExpress.XtraLayout.BaseLayoutItem[] ogeler)
+        {
+            foreach (var oge in ogeler)
+                oge.Visibility = gorunur ? LayoutVisibility.Always : LayoutVisibility.Never;
+        }
+    }
+
+    /// <summary>Talebin süreçteki yeri: Yeni → Atandı → İşlemde → Kapandı (geçilen adımlar dolu, sıradakiler boş daire).</summary>
+    private static string Surec(TalepDurumu durum)
+    {
+        if (durum is TalepDurumu.Tamamlandi or TalepDurumu.Iptal)
+            return $"<color={Gorunum.Hex(Gorunum.Soluk)}>Süreç</color>  ● Yeni ── ● Atandı ── ● İşlemde ── <b>● {durum.Metin()}</b>";
+        var adimlar = new[] { TalepDurumu.Yeni, TalepDurumu.Atandi, TalepDurumu.Islemde };
+        var parcalar = adimlar.Select(a => a == durum ? $"<b>● {a.Metin()}</b>"
+            : a < durum ? $"● {a.Metin()}"
+            : $"<color={Gorunum.Hex(Gorunum.Soluk)}>○ {a.Metin()}</color>");
+        return $"<color={Gorunum.Hex(Gorunum.Soluk)}>Süreç</color>  " + string.Join(" ── ", parcalar) +
+               $" ── <color={Gorunum.Hex(Gorunum.Soluk)}>○ Kapandı</color>";
     }
 
     protected override async void OnShown(EventArgs e)
@@ -182,6 +237,11 @@ public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
         var acik = _talepler.Count(t => t.AcikMi);
         var sinifsiz = _talepler.Count(t => t.AcikMi && t.Tur is null);
         grpListe.Text = $"Talepler – {_talepler.Count} (açık {acik}, sınıflandırılmamış {sinifsiz})";
+        Gorunum.Ozet(this,
+            ("Yeni", $"{_talepler.Count(t => t.Durum == TalepDurumu.Yeni)}", "henüz atanmadı", null),
+            ("Sınıflandırılmamış", $"{sinifsiz}", sinifsiz > 0 ? "türü görevli seçmeli" : "hepsinin türü belli", sinifsiz > 0 ? Gorunum.Turuncu : null),
+            ("Atandı / işlemde", $"{_talepler.Count(t => t.Durum is TalepDurumu.Atandi or TalepDurumu.Islemde)}", "görevlide", null),
+            ("Listelenen", $"{_talepler.Count}", "filtreye uyan talep", null));
         await DetayiGosterAsync();
     }
 
@@ -204,6 +264,8 @@ public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
             ? talep.SorumluKullaniciId
             : cmbGorevli.Properties.Items.Count == 1 ? cmbGorevli.Properties.Items[0].Value : null;
         btnAta.Enabled = cmbGorevli.Properties.Items.Count > 0;
+        // Atanabilecek görevli yoksa "Ata" düğmesi gösterilmez
+        lciAta.Visibility = btnAta.Enabled ? LayoutVisibility.Always : LayoutVisibility.Never;
     }
 
     private void DetayiGoster()
@@ -218,22 +280,25 @@ public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
             cmbTur.Enabled = cmbOncelik.Enabled = cmbGorevli.Enabled = memoSonuc.Enabled = false;
             cmbTur.EditValue = cmbOncelik.EditValue = null;
             memoSonuc.Text = "";
+            AdimlariGoster(null);
             return;
         }
 
         grpDetay.Text = $"Seçili talep – #{t.Id}";
-        var metin = $"<b>Talep #{t.Id}</b> · {t.Durum.Metin()} · {t.Kaynak.Metin()} · {t.AcilisZamani:dd.MM.yyyy HH:mm}<br>" +
-                    $"Aile: {Html(t.AileNo is null ? "—" : $"{t.AileNo} {t.AileAdi}")} · Çadır: {Html(t.CadirKodu ?? "—")}<br>" +
+        // Önce talebin kendisi (büyük), altında kısa bilgiler ve süreç; yapay zeka önerisi ve sonuç en altta
+        var soluk = Gorunum.Hex(Gorunum.Soluk);
+        var metin = $"<size=+2><b>{Html(t.Aciklama)}</b></size><br>" +
+                    $"<color={soluk}>#{t.Id} · {t.Kaynak.Metin()} · {t.AcilisZamani:dd.MM.yyyy HH:mm} · Açan: {Html(t.OlusturanAdi ?? "kiosk")}</color><br>" +
+                    $"Aile: {Html(t.AileNo is null ? "—" : $"{t.AileNo} {t.AileAdi}")} · Çadır: {Html(t.CadirKodu ?? "—")} · Sorumlu: {Html(t.SorumluAdi ?? "—")}<br>" +
                     $"Tür: <b>{t.TurMetni}</b> · {t.OncelikMetni}" +
-                    (t.HedefRol is { } rol ? $" · Yönlendirilen: {rol.Metin()}" : "") + "<br>" +
-                    $"Sorumlu: {Html(t.SorumluAdi ?? "—")} · Açan: {Html(t.OlusturanAdi ?? "kiosk")}<br><br>{Html(t.Aciklama)}";
+                    (t.HedefRol is { } rol ? $" · Yönlendirilen: {rol.Metin()}" : "") + $"<br>{Surec(t.Durum)}";
         if (t.YzOnerilenTur is { } yzTur)
-            metin += $"<br><br><b>Yapay zeka önerisi:</b> {yzTur.Metin()}" +
+            metin += $"<br><b>Yapay zeka önerisi:</b> {yzTur.Metin()}" +
                      (yzTur == TalepTuru.Saglik ? " (Sağlık personeli değerlendirecek)" :
                          t.YzOnerilenOncelik is { } yzO ? $", yardım önceliği {yzO.Metin()}" : "") +
                      (string.IsNullOrWhiteSpace(t.YzGerekce) ? "" : $" – {Html(t.YzGerekce)}");
         if (t.Sonuc is not null)
-            metin += $"<br><br><b>Sonuç</b> ({t.KapanisZamani:dd.MM.yyyy HH:mm}): {Html(t.Sonuc)}";
+            metin += $"<br><b>Sonuç</b> ({t.KapanisZamani:dd.MM.yyyy HH:mm}): {Html(t.Sonuc)}";
         lblDetay.Text = metin;
 
         var sorumluBen = t.SorumluKullaniciId is { } s && s == _oturum.KullaniciId;
@@ -254,6 +319,7 @@ public partial class TaleplerForm : XtraForm, IYenilenebilirEkran
         btnIptal.Enabled = t.AcikMi;
         memoSonuc.Enabled = t.AcikMi;
         memoSonuc.Text = "";
+        AdimlariGoster(t);
     }
 
     /// <summary>

@@ -600,6 +600,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciGirisNot
             // 
             this.lciGirisNot.Control = this.lblGirisNot;
+            this.lciGirisNot.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciGirisNot.Location = new System.Drawing.Point(0, 156);
             this.lciGirisNot.MaxSize = new System.Drawing.Size(0, 40);
             this.lciGirisNot.MinSize = new System.Drawing.Size(100, 40);

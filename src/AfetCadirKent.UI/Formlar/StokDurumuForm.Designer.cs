@@ -563,7 +563,7 @@ namespace AfetCadirKent.UI.Formlar
             this.grpUrunStok.Location = new System.Drawing.Point(0, 26);
             this.grpUrunStok.Name = "grpUrunStok";
             this.grpUrunStok.Size = new System.Drawing.Size(1258, 300);
-            this.grpUrunStok.Text = "Ürün bazında stok (kritik seviyenin altındakiler kırmızı)";
+            this.grpUrunStok.Text = "Ürün bazında stok";
             // 
             // lciPartiler
             // 

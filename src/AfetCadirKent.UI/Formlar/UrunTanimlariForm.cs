@@ -67,6 +67,12 @@ public partial class UrunTanimlariForm : XtraForm, IYenilenebilirEkran
         gridUrunler.DataSource = urunler.Select(u => new UrunSatiri(u.Id, u.Ad, u.Kategori.Metin(), u.Birim.Metin(), u.HesaplamaTuru.Metin(),
             u.HakMiktari, u.TekrarAlmaGunu, u.KritikSeviye, u.Aktif ? "Aktif" : "Pasif", u)).ToList();
         grpUrunler.Text = $"Ürünler – {urunler.Count}";
+        var aktifler = urunler.Where(u => u.Aktif).ToList();
+        Gorunum.Ozet(this,
+            ("Aktif ürün", $"{aktifler.Count}", chkPasifler.Checked ? $"{urunler.Count - aktifler.Count} pasif" : "pasifler gizli", null),
+            ("Kategori", $"{aktifler.Select(u => u.Kategori).Distinct().Count()}", "farklı kategori", null),
+            ("Her gün verilen", $"{aktifler.Count(u => u.TekrarAlmaGunu == 1)}", "tekrar alma süresi 1 gün", null),
+            ("Kritik seviyeli", $"{aktifler.Count(u => u.KritikSeviye > 0)}", "altına inince uyarı verilir", null));
 
         var satir = secili is { } id ? viewUrunler.LocateByValue(nameof(UrunSatiri.Id), id) : -1;
         if (satir >= 0)

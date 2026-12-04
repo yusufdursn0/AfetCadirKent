@@ -87,8 +87,8 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
         dteDogum.Properties.MinValue = new DateTime(1900, 1, 1);
         dteDogum.Properties.MaxValue = DateTime.Today;
 
-        lblFotoBilgi.Text = "<color=gray>Fotoğraf isteğe bağlıdır. Kamerayla çekilen fotoğraf ortadan kare kırpılıp 300×300 " +
-                            "boyutuna küçültülerek saklanır. Fotoğraf tek başına kimlik doğrulaması sayılmaz.</color>";
+        // Aile numarası, kayıt tarihi ve kişi sayısı başlık altındaki kutularda gösterilir
+        lciAileNo.Visibility = LayoutVisibility.Never;
         GridYardimcisi.BosMetinGoster(viewUyeler, "Henüz üye yok. Sağdaki kişi bilgilerini doldurup ekleyin.");
         GridYardimcisi.BosMetinGoster(viewGerekceler, "Aile kaydedilince gerekçeler hesaplanır.");
 
@@ -168,7 +168,6 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
         _aile = null;
         _oncelik = null;
         _bekleyenler.Clear();
-        lblAileNo.Text = "<b>Yeni aile</b> – kaydedilince sistem benzersiz aile ve kişi numarası verir.";
         txtAileAdi.EditValue = null;
         chkTekEbeveyn.Checked = false;
         txtNotlar.EditValue = null;
@@ -181,6 +180,18 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
         UyeleriGoster();
         GerekceleriGoster();
         KisiEditorunuTemizle();
+    }
+
+    /// <summary>Başlık altındaki kutular: seçili ailenin numarası, çadır kentteki ve hastanedeki üyeleri, destek önceliği.</summary>
+    private void AileOzeti()
+    {
+        var uyeler = _aile?.Uyeler ?? [];
+        Gorunum.Ozet(this,
+            ("Aile", _aile?.AileNo ?? "Yeni", _aile is null ? "kaydedilince numara verilir" : _aile.Aktif ? $"kayıt {_aile.KayitZamani:dd.MM.yyyy}" : "pasif aile", null),
+            ("Çadır kentte", $"{uyeler.Count(u => u.CadirKenttemi)}", $"{uyeler.Count} kayıtlı üye", null),
+            ("Hastanede", $"{uyeler.Count(u => u.Durum == KisiDurumu.Hastanede)}", "yeri ve hakları korunuyor", null),
+            ("Destek önceliği", _oncelik?.DestekOnceligi.Metin() ?? "—",
+             _oncelik is null ? "kayıttan sonra hesaplanır" : $"{_oncelik.Gerekceler.Count} gerekçe", null));
     }
 
     private async Task AileyiYukleAsync(int aileId)
@@ -203,8 +214,6 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
         _programatik = false;
 
         var buradakiler = aile.CadirKenttekiUyeler.Count();
-        lblAileNo.Text = $"<b>{aile.AileNo}</b> · kayıt {aile.KayitZamani:dd.MM.yyyy} · çadır kentte {buradakiler} kişi" +
-                         (aile.Aktif ? "" : " · <color=red>pasif aile</color>");
         txtAileAdi.EditValue = aile.AileAdi;
         chkTekEbeveyn.Checked = aile.TekEbeveyn;
         txtNotlar.EditValue = aile.Notlar;
@@ -257,6 +266,7 @@ public partial class AileKayitForm : XtraForm, IYenilenebilirEkran
     /// <summary>Şartname M3: iki ayrı alan – destek önceliği (gerekçeleriyle) ve malzemeye özel ihtiyaçlar.</summary>
     private void GerekceleriGoster()
     {
+        AileOzeti();
         var kayitli = _oncelik is not null && _aile is { Aktif: true };
         foreach (var dugme in new[] { btnGerekceEkle, btnGerekceKaldir, btnGerekceGeriAl })
             dugme.Enabled = kayitli;

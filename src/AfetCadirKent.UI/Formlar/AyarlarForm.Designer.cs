@@ -495,7 +495,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblKParolaNot.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblKParolaNot.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblKParolaNot.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblKParolaNot.Text = "Parola en az 8, en fazla 64 karakter olmalı; en az bir harf ve bir rakam içermeli, kullanıcı adıyla aynı olmamalı. Kullanıcı adı sonradan değiştirilemez.";
+            this.lblKParolaNot.Text = "Parola 8–64 karakter, en az bir harf ve bir rakam; kullanıcı adıyla aynı olamaz. Kullanıcı adı sonradan değiştirilemez.";
             this.lblKParolaNot.Size = new System.Drawing.Size(406, 50);
             this.lblKParolaNot.StyleController = this.layoutKullanici;
             this.lblKParolaNot.TabIndex = 10;
@@ -804,7 +804,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblRolBilgi.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblRolBilgi.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblRolBilgi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblRolBilgi.Text = "Rollerin izinleri şartnamedeki roller tablosuna göre sabittir (K-059) ve yalnızca görüntülenir. Görme: ekranı ve kayıtları görme; Değiştirme: ekleme, güncelleme, durum değiştirme; Rapor: rapor alma ve dışa aktarma.";
+            this.lblRolBilgi.Text = "Rollerin izinleri sabittir, burada yalnızca görüntülenir. Görme, değiştirme ve rapor alma ayrı izinlerdir.";
             this.lblRolBilgi.Size = new System.Drawing.Size(1214, 36);
             this.lblRolBilgi.StyleController = this.layoutRol;
             this.lblRolBilgi.TabIndex = 1;
@@ -881,6 +881,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciRolBilgi
             // 
             this.lciRolBilgi.Control = this.lblRolBilgi;
+            this.lciRolBilgi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciRolBilgi.Location = new System.Drawing.Point(0, 0);
             this.lciRolBilgi.MaxSize = new System.Drawing.Size(0, 40);
             this.lciRolBilgi.MinSize = new System.Drawing.Size(100, 40);
@@ -933,7 +934,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblGerekceBilgi.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblGerekceBilgi.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblGerekceBilgi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblGerekceBilgi.Text = "Gerekçelerin destek önceliği ve yerleşim etkisi şartname tablosuna sabittir. Düzenlenebilen, gerekçenin hangi ürünlerde öncelik verdiğidir: dağıtım listesinde bu ürünlerde gerekçesi olan aileler önde sıralanır. Not: bir ürünün kategorisi değişirse eşleşmeleri kategoriye göre yeniden kurulur.";
+            this.lblGerekceBilgi.Text = "Destek önceliği ve yerleşim etkisi sabittir. Burada gerekçenin hangi ürünlerde öncelik verdiği seçilir; dağıtım listesinde bu aileler önde sıralanır.";
             this.lblGerekceBilgi.Size = new System.Drawing.Size(1214, 36);
             this.lblGerekceBilgi.StyleController = this.layoutGerekce;
             this.lblGerekceBilgi.TabIndex = 1;
@@ -1028,6 +1029,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciGerekceBilgi
             // 
             this.lciGerekceBilgi.Control = this.lblGerekceBilgi;
+            this.lciGerekceBilgi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciGerekceBilgi.Location = new System.Drawing.Point(0, 0);
             this.lciGerekceBilgi.MaxSize = new System.Drawing.Size(0, 40);
             this.lciGerekceBilgi.MinSize = new System.Drawing.Size(100, 40);
@@ -1476,7 +1478,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblYedekBilgi.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblYedekBilgi.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblYedekBilgi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblYedekBilgi.Text = "Yedek, veritabanındaki tüm kayıtların (aileler, çadırlar, stok, dağıtımlar, talepler, kullanıcılar, işlem geçmişi) tek bir .bak dosyasına alınmış kopyasıdır. Yedekleri düzenli alın ve bilgisayar dışında (USB bellek vb.) da saklayın. Yedek kişisel ve sağlık bilgileri içerir: paylaşılan ya da bulutla eşitlenen (OneDrive vb.) klasörlere koymayın.";
+            this.lblYedekBilgi.Text = "Yedek tüm kayıtları tek bir .bak dosyasına alır. Kişisel ve sağlık bilgisi içerir: paylaşılan ya da bulutla eşitlenen (OneDrive vb.) klasörlere koymayın.";
             this.lblYedekBilgi.Size = new System.Drawing.Size(1214, 36);
             this.lblYedekBilgi.StyleController = this.layoutYedek;
             this.lblYedekBilgi.TabIndex = 1;
@@ -1490,7 +1492,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblYedekAlNot.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblYedekAlNot.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblYedekAlNot.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblYedekAlNot.Text = "Yedek alma sırasında program kullanılmaya devam edilebilir. Dosya adı tarih ve saatle önerilir; alınan yedek kaydedildikten sonra okunarak doğrulanır.";
+            this.lblYedekAlNot.Text = "Alınan yedek okunarak doğrulanır.";
             this.lblYedekAlNot.Size = new System.Drawing.Size(561, 88);
             this.lblYedekAlNot.StyleController = this.layoutYedek;
             this.lblYedekAlNot.TabIndex = 2;
@@ -1514,7 +1516,7 @@ namespace AfetCadirKent.UI.Formlar
             this.lblGeriYukleNot.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
             this.lblGeriYukleNot.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             this.lblGeriYukleNot.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblGeriYukleNot.Text = "<b>Dikkat:</b> Geri yükleme, şu anki tüm verilerin yerine yedekteki verileri koyar; yedekten sonra yapılan işlemler kaybolur. Bu yüzden geri yüklemeden hemen önce mevcut durumun güvenlik yedeği otomatik alınır. Geri yükleme bitince program yeniden başlar ve herkesin yeniden giriş yapması gerekir.";
+            this.lblGeriYukleNot.Text = "<b>Dikkat:</b> Geri yükleme şu anki verilerin yerine yedektekileri koyar. Önce otomatik güvenlik yedeği alınır; bitince program yeniden başlar.";
             this.lblGeriYukleNot.Size = new System.Drawing.Size(561, 88);
             this.lblGeriYukleNot.StyleController = this.layoutYedek;
             this.lblGeriYukleNot.TabIndex = 4;
@@ -1593,6 +1595,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciYedekBilgi
             // 
             this.lciYedekBilgi.Control = this.lblYedekBilgi;
+            this.lciYedekBilgi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciYedekBilgi.Location = new System.Drawing.Point(0, 0);
             this.lciYedekBilgi.MaxSize = new System.Drawing.Size(0, 40);
             this.lciYedekBilgi.MinSize = new System.Drawing.Size(100, 40);
@@ -1604,6 +1607,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciYedekAlNot
             // 
             this.lciYedekAlNot.Control = this.lblYedekAlNot;
+            this.lciYedekAlNot.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciYedekAlNot.Location = new System.Drawing.Point(0, 0);
             this.lciYedekAlNot.MaxSize = new System.Drawing.Size(0, 92);
             this.lciYedekAlNot.MinSize = new System.Drawing.Size(100, 92);

@@ -1131,6 +1131,7 @@ namespace AfetCadirKent.UI.Formlar
             // lciFotoBilgi
             // 
             this.lciFotoBilgi.Control = this.lblFotoBilgi;
+            this.lciFotoBilgi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciFotoBilgi.Location = new System.Drawing.Point(160, 238);
             this.lciFotoBilgi.MinSize = new System.Drawing.Size(100, 36);
             this.lciFotoBilgi.Name = "lciFotoBilgi";

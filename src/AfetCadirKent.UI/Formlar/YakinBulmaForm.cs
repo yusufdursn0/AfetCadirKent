@@ -49,7 +49,8 @@ public partial class YakinBulmaForm : XtraForm, IYenilenebilirEkran
         viewBasvurular.RowStyle += (_, e) =>
         {
             if (viewBasvurular.GetRow(e.RowHandle) is YakinBulmaOzeti b)
-                e.Appearance.ForeColor = !b.AcikMi ? Color.Gray : b.Durum == YakinBulmaDurumu.Dogrulandi ? Color.DarkGreen : e.Appearance.ForeColor;
+                if (!b.AcikMi)
+                    e.Appearance.ForeColor = Gorunum.Soluk;
         };
 
         lciBasvuranAile.Visibility = _aileGorur ? LayoutVisibility.Always : LayoutVisibility.Never;
@@ -60,6 +61,10 @@ public partial class YakinBulmaForm : XtraForm, IYenilenebilirEkran
                          lciKapat, bosKapat })
                 oge.Visibility = LayoutVisibility.Never;
         }
+
+        // Alt alta duran kutular birbirine yapışmasın
+        foreach (var oge in new[] { lciBasvuranAd, lciBasvuranTelefon, lciBasvuranAile, lciArananAd, lciArananSoyad, lciArananYas, lciArananMemleket })
+            oge.Spacing = new DevExpress.XtraLayout.Utils.Padding(0, 0, 3, 3);
 
         DetayiGoster();
     }
@@ -105,6 +110,11 @@ public partial class YakinBulmaForm : XtraForm, IYenilenebilirEkran
         viewBasvurular.FocusedRowHandle = satir >= 0 ? satir : _basvurular.Count > 0 ? 0 : DevExpress.XtraGrid.GridControl.InvalidRowHandle;
         _yukleniyor = false;
         grpBasvurular.Text = $"Başvurular – {_basvurular.Count(b => b.AcikMi)} açık";
+        Gorunum.Ozet(this,
+            ("Açık başvuru", $"{_basvurular.Count(b => b.Durum == YakinBulmaDurumu.Acik)}", "aday aranıyor", null),
+            ("Olası eşleşme", $"{_basvurular.Count(b => b.Durum == YakinBulmaDurumu.OlasiEslesme)}", "doğrulama bekliyor", null),
+            ("Doğrulandı", $"{_basvurular.Count(b => b.Durum == YakinBulmaDurumu.Dogrulandi)}", "görüşme yapıldı", null),
+            ("Kapandı", $"{_basvurular.Count(b => b.Durum == YakinBulmaDurumu.Kapandi)}", sadeceAcik ? "listede gösterilmiyor" : "listede", null));
         await BasvuruyuGosterAsync();
     }
 
@@ -163,7 +173,7 @@ public partial class YakinBulmaForm : XtraForm, IYenilenebilirEkran
 
         grpSecili.Text = $"Seçili başvuru – #{b.Id}";
         lblDetay.Text = $"<b>Başvuru #{b.Id}</b> · <b>{b.DurumMetni}</b> · {b.AcilisZamani:dd.MM.yyyy HH:mm}" +
-                        (b.AcanKullanici is null ? "" : $" · Açan: {Html(b.AcanKullanici)}") + "<br>" +
+                        (b.AcanKullanici is null ? "" : $" · Açan: {Html(b.AcanKullanici)}") + "<br>" + Surec(b.Durum) + "<br>" +
                         $"Aranan: <b>{Html(b.ArananAdSoyad)}</b> · yaklaşık yaş: {(b.ArananYaklasikYas?.ToString() ?? "—")} · memleket: {Html(b.ArananMemleket ?? "—")}<br>" +
                         $"Başvuran: {Html(b.BasvuranAdSoyad)}" + (b.BasvuranTelefon is null ? "" : $" · {Html(b.BasvuranTelefon)}") +
                         (b.BasvuranAile is null ? "" : $" · {Html(b.BasvuranAile)}") +
@@ -186,6 +196,47 @@ public partial class YakinBulmaForm : XtraForm, IYenilenebilirEkran
         btnEslesmeKaldir.Enabled = durum == YakinBulmaDurumu.OlasiEslesme;
         memoDogrulama.Enabled = chkGorusuldu.Enabled = btnDogrula.Enabled = durum == YakinBulmaDurumu.OlasiEslesme;
         memoSonuc.Enabled = btnKapat.Enabled = b is { AcikMi: true };
+        AdimlariGoster(b);
+    }
+
+    /// <summary>
+    /// Başvurunun şu anki adımına ait bölümler görünür: açıkken aday arama ve eşleştirme, olası eşleşmede doğrulama, kapanmamışken
+    /// sonuç. Düğmelerin çalışma koşulları (Enabled) ve iş kuralları değişmez; yalnızca o adımla ilgisi olmayanlar gizlenir.
+    /// </summary>
+    private void AdimlariGoster(YakinBulmaOzeti? b)
+    {
+        var durum = b?.Durum;
+        layoutControl.BeginUpdate();
+        try
+        {
+            Goster(b is { AcikMi: true }, lciAra, bosAra);
+            if (_degistirebilir)
+            {
+                Goster(durum is YakinBulmaDurumu.Acik or YakinBulmaDurumu.OlasiEslesme, lciEslesme, lciEslesmeKaldir, bosEslesme);
+                Goster(durum == YakinBulmaDurumu.OlasiEslesme, lciDogrulama, lciGorusuldu, lciDogrula, bosDogrula);
+                Goster(b is { AcikMi: true }, lciSonuc, lciKapat, bosKapat);
+            }
+        }
+        finally
+        {
+            layoutControl.EndUpdate();
+        }
+
+        static void Goster(bool gorunur, params DevExpress.XtraLayout.BaseLayoutItem[] ogeler)
+        {
+            foreach (var oge in ogeler)
+                oge.Visibility = gorunur ? LayoutVisibility.Always : LayoutVisibility.Never;
+        }
+    }
+
+    /// <summary>Başvurunun süreçteki yeri: Açık → Olası eşleşme → Doğrulandı → Kapandı.</summary>
+    private static string Surec(YakinBulmaDurumu durum)
+    {
+        var soluk = Gorunum.Hex(Gorunum.Soluk);
+        var adimlar = new[] { (YakinBulmaDurumu.Acik, "Açık"), (YakinBulmaDurumu.OlasiEslesme, "Olası eşleşme"),
+                              (YakinBulmaDurumu.Dogrulandi, "Doğrulandı"), (YakinBulmaDurumu.Kapandi, "Kapandı") };
+        return $"<color={soluk}>Süreç</color>  " + string.Join(" ── ", adimlar.Select(a =>
+            a.Item1 == durum ? $"<b>● {a.Item2}</b>" : a.Item1 < durum ? $"● {a.Item2}" : $"<color={soluk}>○ {a.Item2}</color>"));
     }
 
     /// <summary>Kullanıcı metnindeki etiket karakterlerini etkisizleştirir (Türkçe harfler olduğu gibi kalır, K-086).</summary>

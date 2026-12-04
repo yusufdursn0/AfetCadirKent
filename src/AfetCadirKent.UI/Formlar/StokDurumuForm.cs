@@ -76,20 +76,10 @@ public partial class StokDurumuForm : XtraForm, IYenilenebilirEkran
         GridYardimcisi.BosMetinGoster(viewUyarilar, "Stok uyarısı yok: kritik seviyenin altında ürün ve SKT'si yaklaşan/geçen parti bulunmuyor.");
         GridYardimcisi.BosMetinGoster(viewTahmin, "Aktif ürün yok.");
 
-        viewUrunStok.RowStyle += (_, e) =>
-        {
-            if (viewUrunStok.GetRow(e.RowHandle) is UrunStokSatiri { KritikAltinda: true })
-                e.Appearance.ForeColor = Color.Firebrick;
-        };
-        viewPartiler.RowStyle += (_, e) =>
-        {
-            if (viewPartiler.GetRow(e.RowHandle) is PartiSatiri p && (p.SktGecti || p.SktYaklasiyor))
-                e.Appearance.ForeColor = p.SktGecti ? Color.Firebrick : Color.DarkOrange;
-        };
         viewHareketler.RowStyle += (_, e) =>
         {
             if (viewHareketler.GetRow(e.RowHandle) is HareketSatiri { Aktif: false })
-                e.Appearance.ForeColor = Color.Gray;
+                e.Appearance.ForeColor = Gorunum.Soluk;
         };
         viewUyarilar.DoubleClick += viewUyarilar_DoubleClick;
 
@@ -145,8 +135,14 @@ public partial class StokDurumuForm : XtraForm, IYenilenebilirEkran
         var kritik = _durum.Count(u => u.KritikAltinda);
         var yaklasan = _durum.Sum(u => u.Partiler.Count(p => p.SktYaklasiyor && p.KullanilabilirMiktar > 0));
         var gecen = _durum.Sum(u => u.Partiler.Count(p => p.SktGecti));
-        lblStokOzet.Text = $"{_durum.Count} ürün · kritik seviyenin altında: <b>{kritik}</b> · SKT'si yaklaşan parti: <b>{yaklasan}</b> · " +
-                           $"SKT'si geçen parti: <b>{gecen}</b>" + (gecen > 0 ? " (“Uyarılar” sekmesinden fireye düşülebilir)" : "");
+        // Yalnızca yapılacak bir iş varsa yazılır: SKT'si geçen parti fireye düşülmeli
+        lblStokOzet.Text = gecen > 0 ? "SKT'si geçen partiler “Uyarılar” sekmesinden fireye düşülebilir." : "";
+        lciStokOzet.Visibility = gecen > 0 ? LayoutVisibility.Always : LayoutVisibility.Never;
+        Gorunum.Ozet(this,
+            ("Ürün", $"{_durum.Count}", "stokta izlenen", null),
+            ("Kritik seviyenin altında", $"{kritik}", kritik > 0 ? "stok girişi gerekli" : "hepsi yeterli", kritik > 0 ? Gorunum.Kirmizi : null),
+            ("SKT'si yaklaşan parti", $"{yaklasan}", "önce bunlar dağıtılır", yaklasan > 0 ? Gorunum.Turuncu : null),
+            ("SKT'si geçen parti", $"{gecen}", gecen > 0 ? "dağıtıma çıkamaz, fireye düşülmeli" : "yok", gecen > 0 ? Gorunum.Kirmizi : null));
         tabUyarilar.Text = uyarilar.Count > 0 ? $"Uyarılar ve stok tahmini ({uyarilar.Count})" : "Uyarılar ve stok tahmini";
         btnFireyeDus.Enabled = gecen > 0;
 

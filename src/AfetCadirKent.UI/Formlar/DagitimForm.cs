@@ -57,15 +57,18 @@ public partial class DagitimForm : XtraForm, IYenilenebilirEkran
             if (viewSatirlar.GetRow(e.RowHandle) is not AileSatiri s)
                 return;
             if (!s.Aktif)
-                e.Appearance.ForeColor = Color.Gray;
+                e.Appearance.ForeColor = Gorunum.Soluk;
             else if (s.OncelikliIhtiyac)
                 e.Appearance.Font = _kalinYazi;
         };
 
-        foreach (var oge in new[] { lciYeniUrun, lciListeAciklama, lciListeOlustur, bosOlustur, lciListeNot, lciOnayla, lciListeIptal,
+        foreach (var oge in new[] { lciYeniUrun, lciListeAciklama, lciListeOlustur, bosOlustur, lciOnayla, lciListeIptal,
                      lciGunSonu, lciAileEkle, lciSatirCikar, bosSatir, lciTeslimAlan, lciTeslimMiktar, lciTeslimBirim, lciTeslimAciklama,
                      lciTeslimEt, lciTeslimIptal, bosTeslim })
             oge.Visibility = _degistirebilir ? LayoutVisibility.Always : LayoutVisibility.Never;
+        // Alt alta duran kutular birbirine yapışmasın
+        foreach (var oge in new[] { lciTarih, lciYeniUrun, lciListeAciklama, lciTeslimAlan, lciTeslimMiktar, lciTeslimAciklama })
+            oge.Spacing = new DevExpress.XtraLayout.Utils.Padding(0, 0, 3, 3);
         DugmeleriGuncelle();
     }
 
@@ -116,6 +119,12 @@ public partial class DagitimForm : XtraForm, IYenilenebilirEkran
         viewListeler.BestFitColumns();
         _yukleniyor = false;
         grpListeler.Text = tarih is { } g ? $"Dağıtım listeleri – {g:dd.MM.yyyy} ({listeler.Count})" : $"Dağıtım listeleri – tüm günler ({listeler.Count})";
+        var taslak = listeler.Count(l => l.Durum == DagitimDurumu.Taslak);
+        Gorunum.Ozet(this,
+            ("Dağıtım listesi", $"{listeler.Count}", tarih is { } gun ? $"{gun:dd.MM.yyyy}" : "tüm günler", null),
+            ("Taslak", $"{taslak}", taslak > 0 ? "onay bekliyor" : "onay bekleyen yok", null),
+            ("Onaylandı", $"{listeler.Count(l => l.Durum == DagitimDurumu.Onaylandi)}", "teslim sürüyor", null),
+            ("Kapandı", $"{listeler.Count(l => l.Durum == DagitimDurumu.Kapandi)}", "gün sonu yapıldı", null));
         await ListeyiGosterAsync(detayId);
     }
 
@@ -212,6 +221,34 @@ public partial class DagitimForm : XtraForm, IYenilenebilirEkran
         btnSatirCikar.Enabled = taslak && detay is { Aktif: true };
         btnTeslimEt.Enabled = onayli && detay is { Aktif: true, AyrilanMiktar: > 0 };
         btnTeslimIptal.Enabled = onayli && detay is { AyrilanMiktar: > 0 };
+        AdimlariGoster(taslak, onayli);
+    }
+
+    /// <summary>
+    /// Listenin şu anki adımına ait bölümler görünür: taslakta onay ve aile ekleme/çıkarma, onaylı listede teslim alanları.
+    /// Düğmelerin çalışma koşulları (Enabled) ve iş kuralları değişmez; yalnızca o adımla ilgisi olmayanlar gizlenir.
+    /// </summary>
+    private void AdimlariGoster(bool taslak, bool onayli)
+    {
+        if (!_degistirebilir)
+            return;
+        layoutControl.BeginUpdate();
+        try
+        {
+            Goster(taslak, lciOnayla, lciAileEkle, lciSatirCikar, bosSatir);
+            Goster((taslak || onayli) && _liste!.Ozet.ToplamTeslim == 0, lciListeIptal);
+            Goster(onayli, lciTeslimAlan, lciTeslimMiktar, lciTeslimBirim, lciTeslimAciklama, lciTeslimEt, lciTeslimIptal, bosTeslim);
+        }
+        finally
+        {
+            layoutControl.EndUpdate();
+        }
+
+        static void Goster(bool gorunur, params DevExpress.XtraLayout.BaseLayoutItem[] ogeler)
+        {
+            foreach (var oge in ogeler)
+                oge.Visibility = gorunur ? LayoutVisibility.Always : LayoutVisibility.Never;
+        }
     }
 
     // ---------------------------------------------------------------- olaylar

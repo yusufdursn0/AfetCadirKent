@@ -72,7 +72,7 @@ public partial class KioskForm : XtraForm, IMessageFilter
             grup.AppearanceGroup.Font = _buyukYazi;
         viewTaleplerim.Appearance.Row.Font = _buyukYazi;
         viewTaleplerim.Appearance.HeaderPanel.Font = _buyukYazi;
-        lblGirisMesaj.Appearance.ForeColor = Color.Firebrick;
+        lblGirisMesaj.Appearance.ForeColor = Gorunum.Kirmizi;
     }
 
     private enum MenuKomutu
@@ -87,9 +87,9 @@ public partial class KioskForm : XtraForm, IMessageFilter
         var grup = new TileGroup();
         foreach (var (komut, metin, renk) in new[]
                  {
-                     (MenuKomutu.YeniTalep, "Yeni talep", Color.FromArgb(0, 120, 212)),
-                     (MenuKomutu.Yenile, "Yenile", Color.FromArgb(16, 124, 16)),
-                     (MenuKomutu.AileCikisi, "Çıkış", Color.FromArgb(164, 38, 44)),
+                     (MenuKomutu.YeniTalep, "Yeni talep", Gorunum.Mor),
+                     (MenuKomutu.Yenile, "Yenile", Gorunum.Arduvaz),
+                     (MenuKomutu.AileCikisi, "Çıkış", Gorunum.Soluk),
                  })
         {
             var oge = new TileItem { Tag = komut, ItemSize = TileItemSize.Wide };
@@ -252,9 +252,9 @@ public partial class KioskForm : XtraForm, IMessageFilter
     private TileItem DuyuruKutucugu(string baslik, string metin, DateTime? bitis)
     {
         var oge = new TileItem { ItemSize = TileItemSize.Large };
-        oge.AppearanceItem.Normal.BackColor = Color.FromArgb(242, 246, 252);
-        oge.AppearanceItem.Normal.BorderColor = Color.FromArgb(0, 120, 212);
-        oge.AppearanceItem.Normal.ForeColor = Color.FromArgb(32, 32, 32);
+        oge.AppearanceItem.Normal.BackColor = Color.White;
+        oge.AppearanceItem.Normal.BorderColor = Gorunum.Arduvaz;
+        oge.AppearanceItem.Normal.ForeColor = Gorunum.Koyu;
         var ust = new TileItemElement { Text = baslik, TextAlignment = TileItemContentAlignment.TopLeft };
         ust.Appearance.Normal.FontSizeDelta = 4;
         ust.Appearance.Normal.FontStyleDelta = FontStyle.Bold;

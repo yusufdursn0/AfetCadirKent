@@ -7,6 +7,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraScheduler;
+using DevExpress.XtraScheduler.Drawing;
 
 namespace AfetCadirKent.UI.Formlar;
 
@@ -56,7 +57,7 @@ public partial class GonullulerForm : XtraForm, IYenilenebilirEkran
         viewGonulluler.RowStyle += (_, e) =>
         {
             if (viewGonulluler.GetRow(e.RowHandle) is GonulluSatiri { Aktif: false })
-                e.Appearance.ForeColor = Color.Gray;
+                e.Appearance.ForeColor = Gorunum.Soluk;
         };
 
         YeniGonulluDurumu();
@@ -69,8 +70,8 @@ public partial class GonullulerForm : XtraForm, IYenilenebilirEkran
         scheduler.DataStorage = _takvimVerisi;
         scheduler.ActiveViewType = SchedulerViewType.FullWeek;
         scheduler.Start = HaftaBasi(DateTime.Today);
-        scheduler.FullWeekView.TopRowTime = TimeSpan.FromHours(7);
         scheduler.FullWeekView.TimeRulers.Add(new TimeRuler { Caption = "Saat" });
+        SadeGorunum();
         var izin = scheduler.OptionsCustomization;
         izin.AllowAppointmentCreate = UsedAppointmentType.None;
         izin.AllowAppointmentEdit = UsedAppointmentType.None;
@@ -88,6 +89,49 @@ public partial class GonullulerForm : XtraForm, IYenilenebilirEkran
         {
             if (!_yukleniyor && IsHandleCreated)
                 await TakvimiYukleAsync();
+        };
+    }
+
+    private static readonly string[] KisaGunAdlari = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+
+    /// <summary>
+    /// Takvimin sade görünümü (K-097): hafta üstteki düğmelerle değiştiği için takvimin kendi tarih başlığı ve okları yok,
+    /// vardiyalar saatli olduğundan "tüm gün" şeridi yok; günün tamamı saatlik satırlar (07:00’den açılır), kısa gün başlıkları ("Pzt 23"),
+    /// vardiyalar tek ve sakin renkte. Yalnızca görünüm; vardiya seçme ve çift tıklayınca yeni vardiya aynı çalışır.
+    /// </summary>
+    private void SadeGorunum()
+    {
+        var hafta = scheduler.FullWeekView;
+        scheduler.DateNavigationBar.Visible = false;
+        scheduler.OptionsView.NavigationButtons.Visibility = NavigationButtonVisibility.Never;
+        // Seçili saat kutusu, takvim odakta değilken koyu mavi görünmez
+        scheduler.OptionsView.HideSelection = true;
+        hafta.ShowAllDayArea = false;
+        // Günün tamamı gösterilir (gece vardiyası da görünsün); takvim 07:00'den açılır (TopRowTime)
+        hafta.VisibleTime = new TimeOfDayInterval(TimeSpan.Zero, TimeSpan.FromHours(24));
+        // Mesai dışı saatler griye boyanmaz (vardiya günün her saatinde olabilir)
+        hafta.WorkTime = new TimeOfDayInterval(TimeSpan.Zero, TimeSpan.FromHours(24));
+        hafta.TimeScale = TimeSpan.FromHours(1);
+        hafta.AppointmentDisplayOptions.StatusDisplayType = AppointmentStatusDisplayType.Never;
+        // Görünür saat aralığı değişince ilk satır sıfırlanır; açılış saati en son verilir
+        hafta.TopRowTime = TimeSpan.FromHours(7);
+
+        scheduler.CustomDrawDayHeader += (_, e) =>
+        {
+            if (e.ObjectInfo is SchedulerHeader baslik)
+            {
+                var gun = baslik.Interval.Start;
+                baslik.Caption = $"{KisaGunAdlari[(int)gun.DayOfWeek]} {gun.Day}";
+                baslik.ShouldShowToolTip = false;
+            }
+            e.DrawDefault();
+            e.Handled = true;
+        };
+        scheduler.AppointmentViewInfoCustomizing += (_, e) =>
+        {
+            e.ViewInfo.Appearance.BackColor = Color.FromArgb(226, 232, 240);
+            e.ViewInfo.Appearance.BorderColor = Gorunum.Arduvaz;
+            e.ViewInfo.Appearance.ForeColor = Gorunum.Koyu;
         };
     }
 
@@ -127,6 +171,13 @@ public partial class GonullulerForm : XtraForm, IYenilenebilirEkran
         viewGonulluler.FocusedRowHandle = satir >= 0 ? satir : DevExpress.XtraGrid.GridControl.InvalidRowHandle;
         _yukleniyor = false;
         grpGonulluler.Text = $"Gönüllüler – {_gonulluler.Count(g => g.Aktif)} aktif";
+        var aktifler = _gonulluler.Where(g => g.Aktif).ToList();
+        var sonraki = aktifler.Where(g => g.SonrakiVardiya is not null).Min(g => g.SonrakiVardiya);
+        Gorunum.Ozet(this,
+            ("Aktif gönüllü", $"{aktifler.Count}", pasifler ? $"{_gonulluler.Count - aktifler.Count} pasif" : "pasifler gizli", null),
+            ("Uzmanlık alanı", $"{aktifler.Select(g => g.UzmanlikAlani).Distinct().Count()}", "farklı alan", null),
+            ("Planlı vardiya", $"{aktifler.Sum(g => g.VardiyaSayisi)}", "aktif gönüllülerin", null),
+            ("Sıradaki vardiya", sonraki is { } v ? $"{v:HH:mm}" : "—", sonraki is { } v2 ? $"{v2:dd.MM.yyyy}" : "planlı vardiya yok", null));
         GonulluSeciminiGoster();
 
         var seciliVardiyaGonullusu = cmbVGonullu.EditValue;

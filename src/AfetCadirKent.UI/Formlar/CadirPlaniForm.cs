@@ -31,13 +31,14 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
     private sealed record CadirTanimSatiri(int Id, string Kod, string Bolge, int Kapasite, int Doluluk, string Durum, bool Erisilebilir,
         bool SaglikNoktasinaYakin, bool Isitmali, string KayitDurumu, CadirPlanOgesi Oge);
 
-    // Plan renkleri: boş yeşil, kısmen dolu sarı, dolu kırmızı, kullanılamaz gri (lejant metniyle aynı).
+    // Plan renkleri (K-096): yer olan çadırlar yeşil (boş dolu yeşil, kısmen dolu açık yeşil zemin üzerinde koyu yeşil yazı), dolu
+    // koyu gri, kullanılamaz açık gri (lejant metniyle aynı). Mavi kayıt modülünün rengidir, kırmızı yalnızca stok uyarıları içindir; dolu çadır bir sorun değildir.
     private static readonly Dictionary<PlanDurumu, Color> PlanRenkleri = new()
     {
-        [PlanDurumu.Bos] = Color.FromArgb(46, 125, 50),
-        [PlanDurumu.KismenDolu] = Color.FromArgb(230, 145, 20),
-        [PlanDurumu.Dolu] = Color.FromArgb(198, 40, 40),
-        [PlanDurumu.Kullanilamaz] = Color.FromArgb(117, 117, 117),
+        [PlanDurumu.Bos] = Gorunum.Yesil,
+        [PlanDurumu.KismenDolu] = Color.FromArgb(200, 230, 201),
+        [PlanDurumu.Dolu] = Color.FromArgb(120, 130, 145),
+        [PlanDurumu.Kullanilamaz] = Color.FromArgb(190, 196, 204),
     };
 
     private readonly ICadirServisi _cadirServisi;
@@ -68,7 +69,7 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
         foreach (var durum in Enum.GetValues<CadirDurumu>())
             cmbCadirDurum.Properties.Items.Add(new ImageComboBoxItem(durum.Metin(), durum));
 
-        lblLejant.Text = $"<color={Html(PlanDurumu.Bos)}>■ Boş</color>   <color={Html(PlanDurumu.KismenDolu)}>■ Kısmen dolu</color>   " +
+        lblLejant.Text = $"<color={Html(PlanDurumu.Bos)}>■ Boş</color>   <color=#66BB6A>■ Kısmen dolu</color>   " +
                          $"<color={Html(PlanDurumu.Dolu)}>■ Dolu</color>   <color={Html(PlanDurumu.Kullanilamaz)}>■ Kullanılamaz</color>   " +
                          "· E: erişilebilir · S: sağlık noktasına yakın · I: ısıtmalı (sıcak çadır)";
 
@@ -151,6 +152,15 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
         BolgeSecenekleriniDoldur();
         PlaniCiz();
         TanimlariDoldur();
+        var aktifler = _plan.Where(c => c.Aktif && c.BolgeAktif).ToList();
+        var kullanilabilir = aktifler.Where(c => c.Durum == CadirDurumu.Kullanilabilir).ToList();
+        var kapasite = kullanilabilir.Sum(c => c.Kapasite);
+        var dolu = kullanilabilir.Sum(c => c.Doluluk);
+        Gorunum.Ozet(this,
+            ("Çadır", $"{aktifler.Count}", $"{_bolgeler.Count(b => b.Aktif)} bölgede", null),
+            ("Boş yatak", $"{kapasite - dolu}", $"{kullanilabilir.Count(c => c.Doluluk == 0)} çadır tamamen boş", null),
+            ("Doluluk", kapasite == 0 ? "—" : $"%{100.0 * dolu / kapasite:0}", $"{dolu} / {kapasite} yatak", null),
+            ("Bakımda / kapalı", $"{aktifler.Count - kullanilabilir.Count}", "yerleşime açık değil", null));
         await AileleriYukleAsync(lkAile.EditValue as int?, paneliKoru);
         await CadirSecAsync(_seciliCadirId);
     }
@@ -199,8 +209,8 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
             tileCadirlar.EndUpdate();
         }
 
-        var toplamBos = _plan.Where(c => c.PlanDurumu is PlanDurumu.Bos or PlanDurumu.KismenDolu).Sum(c => c.BosYatak);
-        lblPlanOzet.Text = $"Kullanılabilir çadırlarda toplam boş yatak: <b>{toplamBos}</b>";
+        // Toplam boş yatak başlık altındaki "Boş yatak" kutusunda gösterilir
+        lciPlanOzet.Visibility = LayoutVisibility.Never;
     }
 
     private TileItem Kutucuk(CadirPlanOgesi c)
@@ -210,12 +220,14 @@ public partial class CadirPlaniForm : XtraForm, IYenilenebilirEkran
         var oge = new TileItem { Tag = c.Id, ItemSize = TileItemSize.Medium };
         oge.AppearanceItem.Normal.BackColor = PlanRenkleri[c.PlanDurumu];
         oge.AppearanceItem.Normal.BorderColor = PlanRenkleri[c.PlanDurumu];
-        oge.AppearanceItem.Normal.ForeColor = Color.White;
+        // Açık yeşil zeminde beyaz yazı okunmaz: kısmen dolu çadırda yazı koyu yeşildir.
+        oge.AppearanceItem.Normal.ForeColor = c.PlanDurumu == PlanDurumu.KismenDolu ? Color.FromArgb(27, 94, 32) : Color.White;
         var kod = new TileItemElement { Text = c.Kod, TextAlignment = TileItemContentAlignment.TopLeft };
         kod.Appearance.Normal.FontSizeDelta = 4;
         kod.Appearance.Normal.FontStyleDelta = FontStyle.Bold;
         oge.Elements.Add(kod);
-        oge.Elements.Add(new TileItemElement { Text = ozellik, TextAlignment = TileItemContentAlignment.TopRight });
+        // Özellik harfleri altta sağda: üstteki çadır koduyla üst üste binmez.
+        oge.Elements.Add(new TileItemElement { Text = ozellik, TextAlignment = TileItemContentAlignment.BottomRight });
         oge.Elements.Add(new TileItemElement { Text = alt, TextAlignment = TileItemContentAlignment.BottomLeft });
         oge.SuperTip = new DevExpress.Utils.SuperToolTip();
         oge.SuperTip.Items.Add(c.Aileler.Count == 0 ? $"{c.Kod}: boş" : $"{c.Kod}: {string.Join(", ", c.Aileler)}");

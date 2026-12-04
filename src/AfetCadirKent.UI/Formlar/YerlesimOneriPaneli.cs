@@ -108,7 +108,7 @@ public partial class YerlesimOneriPaneli : XtraUserControl
         if (s.IstenenEtkiler.Count > 0)
             metin.Append($" · Yerleşim ihtiyacı: {string.Join(", ", s.IstenenEtkiler.Select(e => e.Metin()))}");
         metin.Append("<br>");
-        metin.Append(s.BeklemeListesiOnerilir ? $"<color=red>{s.Mesaj}</color>" : s.Mesaj);
+        metin.Append(s.BeklemeListesiOnerilir ? $"<color={Gorunum.Hex(Gorunum.Turuncu)}>{s.Mesaj}</color>" : s.Mesaj);
         if (_beklemeListesinde && _beklemeKaydiId is null)
             metin.Append("<br><color=gray>Aile bekleme listesinde; yerleşince listeden çıkar.</color>");
         if (s.YerlesecekKisiSayisi > 0 && !s.KisiSecimiYapilabilir)
@@ -152,6 +152,7 @@ public partial class YerlesimOneriPaneli : XtraUserControl
     private void DugmeleriGuncelle()
     {
         btnOnayla.Enabled = _degistirebilir && SeciliOneri is not null;
+        lciOnayla.Visibility = btnOnayla.Enabled ? LayoutVisibility.Always : LayoutVisibility.Never;
         var bekletilebilir = _degistirebilir && _sonuc is { YerlesecekKisiSayisi: > 0 } && !_beklemeListesinde;
         lciBeklemeyeAl.Visibility = bekletilebilir ? LayoutVisibility.Always : LayoutVisibility.Never;
     }
