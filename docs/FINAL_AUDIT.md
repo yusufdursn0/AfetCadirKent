@@ -10,7 +10,7 @@ _Tarih: 2026-12-04 · Kapsam: CLAUDE.md Bölüm 10 — Föy, Proje Şartnamesi, 
 
 - Föy (`docs/Donem_Projesi_Foyu.pdf`) ve Proje Şartnamesi (`docs/Afet_Cadir_Kent_Proje_Son_Hali.pdf`) baştan sona yeniden okundu ve `REQUIREMENTS.md` ile karşılaştırıldı. Şartnamede olup uygulanmayan bir özellik bulunmadı.
 - Önceki denetimde "kısmen" görünen 21 madde (ör. REQ-002 DevExpress, REQ-015 katmanlı yapı, REQ-020 rapor malzemesi, REQ-021 sunum notları) kodda ve dokümanda doğrulanıp tamamlandı olarak işaretlendi; her maddenin yanına doğrulama notu yazıldı.
-- Föy teslimleri: GitHub reposu ✅ · README ✅ · yazılı rapor (`docs/rapor`, 61 sayfa, Föy'ün 8 başlığı ve hocanın şablonu) ✅ · sunum notları (`docs/SUNUM_NOTLARI.md`) ✅ · kurulum dosyası (ClickOnce `setup.exe`, bu bilgisayarda kurulup denendi) ✅.
+- Föy teslimleri: GitHub reposu ✅ · README ✅ · yazılı rapor (`docs/rapor`, 73 sayfa, Föy'ün 8 başlığı ve hocanın şablonu) ✅ · sunum notları (`docs/SUNUM_NOTLARI.md`) ✅ · kurulum dosyası (ClickOnce `setup.exe`, bu bilgisayarda kurulup denendi) ✅.
 
 ## TESTS
 
