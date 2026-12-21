@@ -32,7 +32,7 @@ Projenin ana kontrol listesi. Her aşamada güncellenir.
 | REQ-017 | Birden fazla ilişkili tablo içeren düşünülmüş veritabanı tasarımı | F 5 | Y | REQ-190 | IMPLEMENTED | VT, DK |
 | REQ-018 | Girdi doğrulama ve anlamlı hata/uyarı mesajları — servis ve entity doğrulamaları; ekranda "Eksik bilgi" / iş kuralı mesajları (rapor 3.1 Çıktılar) | F 5, Ş M14 | Y | — | IMPLEMENTED | BT, MT |
 | REQ-019 | Raporlama / dışa aktarma (PDF/Excel) — P14: XtraReports önizleme, PDF/Excel'e aktarma, yazdırma (K-089) | F 5, Ş M13 | Y | REQ-161 | IMPLEMENTED | MT |
-| REQ-020 | Yazılı rapor için malzeme: ER şeması, sınıf yapısı/UML, OOP eşlemesi, zorluklar ve çözümler — P17: `docs/rapor/AfetCadirKent_Proje_Raporu.docx/.pdf` (ER, UML, OOP eşlemesi, zorluklar, kurulum) | F 6.2 | O | — | IMPLEMENTED | DK |
+| REQ-020 | Yazılı rapor için malzeme: ER şeması, sınıf yapısı/UML, OOP eşlemesi, zorluklar ve çözümler — P17: `AfetCadirKent_Proje_Raporu.docx/.pdf` (ana klasör) (ER, UML, OOP eşlemesi, zorluklar, kurulum) | F 6.2 | O | — | IMPLEMENTED | DK |
 | REQ-021 | Sunum notları (mimari, veritabanı, OOP, yapay zeka; olası sorular) — P17: `docs/SUNUM_NOTLARI.md` | F 6.3 | O | — | IMPLEMENTED | DK |
 | REQ-022 | Yapay zeka araçlarının (Claude Code, Ollama) kullanıldığı README ve PROJECT_DECISIONS'ta beyan edilir — README, PROJECT_DECISIONS ve rapor 7.2'de beyan edildi | F 8 | Y | — | IMPLEMENTED | DK |
 

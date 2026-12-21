@@ -4,7 +4,7 @@ Afet sonrası kurulan bir çadır kentte afetzedeleri, aileleri, çadırları, y
 
 **Ana akış:** Aile kaydı → Uygun çadır → İhtiyaç belirleme → Stoktan teslim → Takip
 
-> Nesne Tabanlı Programlama (2. sınıf) dönem projesidir. Proje tamamlanmıştır; proje raporu [docs/rapor](docs/rapor/AfetCadirKent_Proje_Raporu.pdf) klasöründedir.
+> Nesne Tabanlı Programlama (2. sınıf) dönem projesidir. Proje tamamlanmıştır; proje raporu ana klasördedir: [AfetCadirKent_Proje_Raporu.pdf](AfetCadirKent_Proje_Raporu.pdf) · [Word](AfetCadirKent_Proje_Raporu.docx). Programın ürettiği rapor çıktıları: [docs/rapor/ciktilar](docs/rapor/ciktilar).
 
 ## Özellikler
 
@@ -96,4 +96,4 @@ Testler ayrı bir LocalDB test veritabanı (`AfetCadirKent_Test`) kullanır ve h
 
 ## Dokümanlar
 
-[Gereksinimler](docs/REQUIREMENTS.md) · [Mimari](docs/ARCHITECTURE.md) · [Kararlar](docs/PROJECT_DECISIONS.md) · [Durum](docs/PROJECT_STATUS.md) · [Kurulum](docs/SETUP.md) · [Test](docs/TESTING.md) · [Sunum notları](docs/SUNUM_NOTLARI.md) · [Final denetim](docs/FINAL_AUDIT.md) · [Proje raporu](docs/rapor/AfetCadirKent_Proje_Raporu.pdf)
+[Gereksinimler](docs/REQUIREMENTS.md) · [Mimari](docs/ARCHITECTURE.md) · [Kararlar](docs/PROJECT_DECISIONS.md) · [Durum](docs/PROJECT_STATUS.md) · [Kurulum](docs/SETUP.md) · [Test](docs/TESTING.md) · [Sunum notları](docs/SUNUM_NOTLARI.md) · [Final denetim](docs/FINAL_AUDIT.md) · [Proje raporu](AfetCadirKent_Proje_Raporu.pdf)
